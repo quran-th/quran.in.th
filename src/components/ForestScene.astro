@@ -1,0 +1,71 @@
+---
+// Dashed path with trees that grow along it, birds and a travelling dot (from the Journey design).
+// Desktop draws it behind the start-reading card; phones show a cropped view inside the card.
+import { birds, trees, type TreeKind } from '../data/art'
+
+interface Props {
+  viewBox?: string
+  fit?: string
+  class?: string
+}
+
+const { viewBox = '0 0 1240 500', fit = 'none', class: className = '' } = Astro.props
+const path = 'M -60 300 C 120 310, 220 300, 300 270 S 560 130, 820 60 S 1120 40, 1300 70'
+const wingUp = 'M-9 -2 Q-4 -7 0 0 Q4 -7 9 -2 Q4 -3 0 2 Q-4 -3 -9 -2 Z'
+const wingDown = 'M-9 4 Q-4 -2 0 0 Q4 -2 9 4 Q4 1 0 2 Q-4 1 -9 4 Z'
+const stem: Record<TreeKind, string> = { round: 'M0 0 V-12', pine: 'M0 0 V-6', cypress: 'M0 0 V-8' }
+---
+
+<svg viewBox={viewBox} preserveAspectRatio={fit} aria-hidden="true" class={className}>
+  <path d={path} fill="none" stroke="#171a3a" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="4 6" />
+  <g fill="#171a3a" fill-opacity=".85" stroke="#171a3a" stroke-opacity=".85" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    {trees.map(([x, y, scale, kind, sprout]) => (
+      <g transform={`translate(${x} ${y}) scale(${scale})`}>
+        <g transform="scale(0)" class="smil-tree">
+          <path d={stem[kind]} />
+          {kind === 'round' && (
+            <>
+              <circle cx="0" cy="-27" r="9" stroke="none" />
+              <circle cx="-7" cy="-19" r="7.5" stroke="none" />
+              <circle cx="7" cy="-19" r="7.5" stroke="none" />
+            </>
+          )}
+          {kind === 'pine' && (
+            <>
+              <path d="M0 -24 L12 -6 H-12 Z" />
+              <path d="M0 -38 L9 -18 H-9 Z" />
+            </>
+          )}
+          {kind === 'cypress' && <path d="M0 -46 C6 -38 8 -22 6 -10 H-6 C-8 -22 -6 -38 0 -46 Z" stroke="none" />}
+          <animateTransform
+            attributeName="transform"
+            type="scale"
+            dur="15s"
+            repeatCount="indefinite"
+            values="0;0;1;1;0"
+            keyTimes={`0;${sprout};${+(sprout + 0.03).toFixed(4)};0.97;1`}
+            calcMode="spline"
+            keySplines="0 0 1 1;.2 .8 .3 1;0 0 1 1;.6 0 .8 .4"
+          />
+        </g>
+      </g>
+    ))}
+  </g>
+  <g fill="#171a3a" fill-opacity=".85" class="smil-motion">
+    {birds.map(([x, y, flap, begin, appear]) => (
+      <g transform={`translate(${x} ${y})`}>
+        <g opacity="0">
+          <path d={wingUp}>
+            <animate attributeName="d" dur={`${flap}s`} begin={`${begin}s`} repeatCount="indefinite" values={`${wingUp};${wingDown};${wingUp}`} />
+          </path>
+          <animateTransform attributeName="transform" type="translate" dur="15s" repeatCount="indefinite" values="-20 14;-20 14;60 -6;60 -6" keyTimes={`0;${appear};0.97;1`} />
+          <animate attributeName="opacity" dur="15s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes={`0;${appear};${+(appear + 0.04).toFixed(4)};0.97;1`} />
+        </g>
+      </g>
+    ))}
+  </g>
+  <circle r="5" fill="#171a3a" class="smil-motion">
+    <animate attributeName="opacity" dur="15s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.03;0.64;0.72;1" />
+    <animateMotion dur="15s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.7333;1" path={path} />
+  </circle>
+</svg>

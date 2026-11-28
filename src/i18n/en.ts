@@ -35,6 +35,7 @@ export default {
     body: 'Open the list of all 114 Surahs and start from whichever you like. Every Ayah comes with its Thai meaning.',
     read: 'Start reading',
     listen: 'Listen to the recitation',
+    popular: 'Or start with a Surah many people read often',
   },
   modes: {
     lead: 'Read the way that suits you',

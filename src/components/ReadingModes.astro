@@ -51,11 +51,12 @@ const swap = 'transition-[opacity,visibility] duration-300 data-[active=false]:i
       {modes.map((m, i) => (
         <div
           data-mode={m.id}
+          data-device-panel
           data-active={i === 0 ? 'true' : 'false'}
-          class={`relative flex h-full justify-center [grid-area:1/1] [clip-path:inset(-160px_-160px_2px_-160px)] md:h-auto md:items-center md:[clip-path:none] ${swap}`}
+          class="relative flex h-full justify-center [perspective:1400px] [grid-area:1/1] [clip-path:inset(-160px_-160px_2px_-160px)] data-[active=false]:invisible md:h-auto md:items-center md:[clip-path:none]"
         >
           {m.device === 'phone' ? (
-            <div class={`relative mt-2 h-fit w-[272px] shrink-0 rounded-[46px] p-[9px] md:mt-0 md:w-[300px] md:rounded-[52px] md:p-[10px] ${frame}`}>
+            <div data-device class={`relative mt-2 h-fit w-[272px] shrink-0 rounded-[46px] p-[9px] md:mt-0 md:w-[300px] md:rounded-[52px] md:p-[10px] ${frame}`}>
               <span aria-hidden="true" class={`${sideButton} top-[96px] -left-[3px] h-[26px] rounded-l-sm md:top-[106px] md:h-[28px]`}></span>
               <span aria-hidden="true" class={`${sideButton} top-[140px] -left-[3px] h-[46px] rounded-l-sm md:top-[154px] md:h-[50px]`}></span>
               <span aria-hidden="true" class={`${sideButton} top-[196px] -left-[3px] h-[46px] rounded-l-sm md:top-[216px] md:h-[50px]`}></span>
@@ -67,7 +68,7 @@ const swap = 'transition-[opacity,visibility] duration-300 data-[active=false]:i
               </div>
             </div>
           ) : (
-            <div class={`relative mt-[80px] h-fit w-[350px] shrink-0 rounded-[20px] p-[8px] md:mt-0 md:w-full md:max-w-[640px] md:rounded-[30px] md:p-[13px] ${frame}`}>
+            <div data-device class={`relative mt-[80px] h-fit w-[350px] shrink-0 rounded-[20px] p-[8px] md:mt-0 md:w-full md:max-w-[640px] md:rounded-[30px] md:p-[13px] ${frame}`}>
               <img src={m.img} alt={m.alt} width={m.w} height={m.h} loading="lazy" decoding="async" class="block h-auto w-full rounded-[13px] md:rounded-[19px]" />
             </div>
           )}
@@ -103,14 +104,62 @@ const swap = 'transition-[opacity,visibility] duration-300 data-[active=false]:i
 <script is:inline>
   {
     const tabs = [...document.querySelectorAll('[data-mode-tabs] [role="tab"]')]
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const devicePanel = (id) => document.querySelector(`#modes [data-device-panel][data-mode="${id}"]`)
+    let run = 0
+
+    // One half-turn on a single ease-out curve: fast at first, slow as the new screen settles.
+    // The first 90 degrees turn the old screen to edge-on; the screen swaps there and the new
+    // one carries on the same way to face front.
+    const DURATION = 760
+    const easeOut = (t) => 1 - (1 - t) ** 3
+    const spin = (from, to) => {
+      const id = ++run
+      const outDevice = from.querySelector('[data-device]')
+      const inDevice = to.querySelector('[data-device]')
+      for (const d of document.querySelectorAll('#modes [data-device]')) d.style.transform = ''
+      let swapped = false
+      const start = performance.now()
+      const frame = (now) => {
+        if (id !== run) return
+        const t = Math.min(1, (now - start) / DURATION)
+        const angle = 180 * easeOut(t)
+        if (!swapped && angle >= 90) {
+          swapped = true
+          from.dataset.active = 'false'
+          to.dataset.active = 'true'
+          outDevice.style.transform = ''
+        }
+        if (swapped) inDevice.style.transform = `rotateY(${angle - 180}deg)`
+        else outDevice.style.transform = `rotateY(${angle}deg)`
+        if (t < 1) return requestAnimationFrame(frame)
+        inDevice.style.transform = ''
+      }
+      requestAnimationFrame(frame)
+    }
+
     const select = (tab) => {
+      const current = tabs.find((t) => t.getAttribute('aria-selected') === 'true')
+      if (current === tab) return
       for (const t of tabs) {
         const on = t === tab
         t.setAttribute('aria-selected', String(on))
         t.tabIndex = on ? 0 : -1
-        for (const el of document.querySelectorAll(`#modes [data-mode="${t.dataset.modeId}"]`)) el.dataset.active = String(on)
+        document.getElementById(t.getAttribute('aria-controls')).dataset.active = String(on)
       }
+      const from = devicePanel(current.dataset.modeId)
+      const to = devicePanel(tab.dataset.modeId)
+      if (reduce.matches) {
+        from.dataset.active = 'false'
+        to.dataset.active = 'true'
+        return
+      }
+      // A spin still running from a quick earlier tap: settle every panel before starting again.
+      for (const t of tabs) if (t !== current) devicePanel(t.dataset.modeId).dataset.active = 'false'
+      from.dataset.active = 'true'
+      spin(from, to)
     }
+
     tabs.forEach((tab, i) => {
       tab.addEventListener('click', () => select(tab))
       tab.addEventListener('keydown', (e) => {
