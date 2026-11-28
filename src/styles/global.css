@@ -130,8 +130,15 @@
 .sky-stars { opacity: var(--stars-op); }
 .sky-title { color: var(--sky-title); }
 .sky-hero[data-prayer="isha"] .sky-title { text-shadow: 0 0 28px rgba(194, 205, 255, 0.35); }
+.sky-hero a.sky-logo { color: var(--sky-title); }
+.sky-hero[data-prayer="isha"] .sky-logo,
+.sky-hero[data-prayer="fajr"] .sky-logo { filter: drop-shadow(0 0 10px rgba(194, 205, 255, 0.55)); }
+/* the mask on .sky-bismillah would clip its own shadow, so the glow sits on a wrapper */
+.sky-hero[data-prayer="isha"] .sky-bismillah-glow,
+.sky-hero[data-prayer="fajr"] .sky-bismillah-glow { filter: drop-shadow(0 0 12px rgba(194, 205, 255, 0.6)); }
 .sky-subtitle { letter-spacing: 0.01em; text-shadow: 0 0 18px var(--sky-2); }
 .sky-bismillah {
+  background: var(--sky-title);
   -webkit-mask: url(/bismillah.svg) center / contain no-repeat;
   mask: url(/bismillah.svg) center / contain no-repeat;
 }
@@ -170,6 +177,12 @@
 .sky-beam-stop { stop-color: var(--beam); }
 .sky-motes { stroke: var(--beam); }
 .sky-motes line { stroke-width: 0.9px; }
+
+.sky-hero { height: max(560px, 100svh); }
+.sky-stage { scale: var(--hero-s, 1); transform-origin: top center; }
+
+.sky-pill { animation: rise 1s cubic-bezier(0.2, 0.7, 0.2, 1) 1.6s both; }
+.sky-pill:not(.ready) { animation-play-state: paused; }
 
 /* The open Quran on its rehal, in 1440×820 hero coordinates: the spine sits where the beam fades out. */
 .sky-rehal {

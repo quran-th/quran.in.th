@@ -17,7 +17,7 @@ const surahNames = JSON.stringify(surahs.map((s) => (lang === 'th' ? s.nameTh : 
 const navLink = 'flex h-11 items-center'
 ---
 
-<section class="sky-hero relative h-[820px] overflow-hidden" data-prayer="dhuhr">
+<section class="sky-hero relative overflow-hidden" data-prayer="dhuhr">
   <script is:inline>
     {
       // The sky follows the current prayer time in Bangkok. Times come from the sun's position
@@ -51,6 +51,10 @@ const navLink = 'flex h-11 items-center'
       }
       hero.dataset.prayer = sky()
       setInterval(() => { hero.dataset.prayer = sky() }, 60000)
+      // The hero is one screen tall so the resume pill is always in the first view; the 1440×820 scene scales to match.
+      const fit = () => hero.style.setProperty('--hero-s', Math.min(2, Math.max(0.68, hero.clientHeight / 820)).toFixed(3))
+      fit()
+      window.addEventListener('resize', fit)
     }
   </script>
   <div class="sky-gradient absolute inset-0"></div>
@@ -67,7 +71,7 @@ const navLink = 'flex h-11 items-center'
   </div>
   <div class="absolute inset-x-0 bottom-0 h-[18%] bg-linear-to-b from-transparent to-sand"></div>
 
-  <svg width="1440" height="820" viewBox="0 0 1440 820" aria-hidden="true" class="pointer-events-none absolute top-0 left-1/2 -ml-[720px]">
+  <svg width="1440" height="820" viewBox="0 0 1440 820" aria-hidden="true" class="sky-stage pointer-events-none absolute top-0 left-1/2 -ml-[720px]">
     <defs>
       <linearGradient id="beamglow" x1="0" y1="0" x2="1" y2="0">
         <stop class="sky-beam-stop" offset="0" stop-opacity="0" />
@@ -101,17 +105,17 @@ const navLink = 'flex h-11 items-center'
     </g>
   </svg>
 
-  <div class="pointer-events-none absolute top-0 left-1/2 -ml-[720px] h-[820px] w-[1440px]" aria-hidden="true">
+  <div class="sky-stage pointer-events-none absolute top-0 left-1/2 -ml-[720px] h-[820px] w-[1440px]" aria-hidden="true">
     <div class="sky-rehal-shadow"></div>
     <div class="sky-rehal">
-      <img src="/hero/rehal.webp" alt="" width="700" height="394" decoding="async" />
+      <img src="/hero/rehal.webp" alt="" width="700" height="394" decoding="async" data-rehal-img />
       <div class="sky-rehal-tint"></div>
       <div class="sky-rehal-lift"></div>
     </div>
   </div>
 
-  <header class="relative flex items-center justify-between px-4 pt-5 md:px-10 md:pt-10">
-    <a href={langUrl(lang)} aria-label={t.nav.home} class="flex items-center gap-2 text-lg md:absolute md:top-11 md:left-1/2 md:-translate-x-1/2 md:gap-2.5 md:text-[22px]">
+  <header class="relative z-10 flex items-center justify-between px-4 pt-5 md:px-10 md:pt-10">
+    <a href={langUrl(lang)} aria-label={t.nav.home} class="sky-logo flex items-center gap-2 text-lg md:absolute md:top-11 md:left-1/2 md:-translate-x-1/2 md:gap-2.5 md:text-[22px]">
       <Icon name="star" size={26} class="size-5 md:size-[26px]" />
       <span><span class="font-semibold">quran</span><span class="font-light">.in.th</span></span>
     </a>
@@ -144,20 +148,22 @@ const navLink = 'flex h-11 items-center'
     </nav>
   </header>
 
-  <div class="relative mt-24 flex flex-col items-center gap-3 px-6 text-center md:mt-[130px] md:gap-[18px]">
-    <span
-      role="img"
-      aria-label="بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ"
-      lang="ar"
-      class="sky-bismillah rise block h-10 w-[172px] bg-current md:h-14 md:w-[240px]"
-    ></span>
+  <div class="sky-stage relative mt-24 flex flex-col items-center gap-3 px-6 text-center md:absolute md:inset-x-0 md:top-[calc(214px*var(--hero-s,1))] md:mt-0 md:gap-[18px]">
+    <span class="sky-bismillah-glow rise block">
+      <span
+        role="img"
+        aria-label="بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ"
+        lang="ar"
+        class="sky-bismillah block h-10 w-[172px] md:h-14 md:w-[240px]"
+      ></span>
+    </span>
     <h1 class="sky-title rise d2 m-0 text-[clamp(60px,17vw,128px)] leading-[1.05] font-light tracking-[-0.02em]">{t.hero.title}</h1>
     <p class="sky-subtitle rise d3 mt-1 max-w-[460px] text-[17px] leading-[1.55] font-light md:mt-2 md:text-[21px]">
       {t.hero.subtitle[0]}<br />{t.hero.subtitle[1]}
     </p>
   </div>
 
-  <span class="absolute top-[722px] right-0 left-0 hidden text-center text-xs tracking-[.14em] opacity-75 md:block">{t.hero.scroll}</span>
+  <span class="absolute top-[calc(722px*var(--hero-s,1))] right-0 left-0 hidden text-center text-xs tracking-[.14em] opacity-75 md:block">{t.hero.scroll}</span>
 
   <a
     href={startUrl}
@@ -167,7 +173,7 @@ const navLink = 'flex h-11 items-center'
     data-label={t.hero.resumeLabel}
     data-listen={t.hero.listenLabel}
     data-page={t.hero.pageLabel}
-    class="absolute right-4 bottom-6 left-4 flex items-center gap-[18px] rounded-xl bg-white text-ink py-3.5 pr-[18px] pl-[22px] shadow-[0_4px_20px_rgba(23,26,58,.06)] md:right-[max(40px,calc((100vw_-_1240px)/2))] md:bottom-8 md:left-auto"
+    class="sky-pill absolute right-4 bottom-6 left-4 flex items-center gap-[18px] rounded-xl bg-white text-ink py-3.5 pr-[18px] pl-[22px] shadow-[0_4px_20px_rgba(23,26,58,.06)] md:top-[calc(629px*var(--hero-s,1))] md:right-10 md:bottom-auto md:left-auto md:-translate-y-1/2"
   >
     <span class="flex flex-1 flex-col">
       <span class="text-xs text-muted" data-pill-label>{t.hero.pillLabel}</span>
@@ -183,6 +189,14 @@ const navLink = 'flex h-11 items-center'
     // cookie shared across *.quran.in.th, or /2/255?play while listening; with one, the pill resumes
     // there (playing again if the reader was listening) instead of opening the surah list.
     const pill = document.querySelector('[data-resume-pill]')
+    // The pill rises in after the mushaf, so hold its animation until the rehal image has loaded.
+    const rehal = document.querySelector('[data-rehal-img]')
+    const ready = () => pill.classList.add('ready')
+    if (rehal.complete) ready()
+    else {
+      rehal.addEventListener('load', ready, { once: true })
+      rehal.addEventListener('error', ready, { once: true })
+    }
     const saved = document.cookie.match(/(?:^|;\s*)last_read=([^;]+)/)
     if (pill && saved) {
       const route = decodeURIComponent(saved[1])
