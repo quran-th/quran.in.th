@@ -1,15 +1,17 @@
-# quran-landing
+# quran.in.th
 
 The home page of [quran.in.th](https://quran.in.th): a static Astro site in Thai and English, served by one Cloudflare Worker.
 
-- Reading lives at [read.quran.in.th](https://read.quran.in.th) (`quran-web`).
-- Reading and listening (reciter selectable) both happen in the reader; listen links use `read.quran.in.th/1?play`. The old audio player (`listen-quran`) still answers at listen.quran.in.th but the home page no longer links to it.
+- Reading lives at [read.quran.in.th](https://read.quran.in.th) ([quran-th/read.quran.in.th](https://github.com/quran-th/read.quran.in.th)).
+- Reading and listening (reciter selectable) both happen in the reader; listen links use `read.quran.in.th/1?play`. The old audio player ([quran-th/listen.quran.in.th](https://github.com/quran-th/listen.quran.in.th)) still answers at listen.quran.in.th but the home page no longer links to it.
 
 ## Develop
 
 Node 24 is pinned in `mise.toml`.
 
 ```sh
+git clone https://github.com/quran-th/quran.in.th.git
+cd quran.in.th
 npm install
 npm run dev       # Astro dev server, pages at /th/ and /en/
 npm run preview   # build, then run the real worker locally with wrangler
