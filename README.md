@@ -1,3 +1,5 @@
+![quran.in.th: read, listen and study the Quran with Thai meanings](.github/cover.png)
+
 # quran.in.th
 
 The home page of [quran.in.th](https://quran.in.th): a static Astro site in Thai and English, served by one Cloudflare Worker.
