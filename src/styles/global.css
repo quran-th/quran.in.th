@@ -25,6 +25,8 @@
 @layer base {
   body {
     @apply bg-sand font-sans text-ink;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
   a {
     color: var(--color-ink);
@@ -33,23 +35,13 @@
   a:hover {
     color: #3a3e6e;
   }
+  /* hero text follows the sky: dark by day, light at Fajr and Isha */
+  .sky-hero a,
+  .sky-hero a:hover {
+    color: inherit;
+  }
 }
 
-.cloud {
-  position: absolute;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
-  filter: blur(28px);
-  animation: drift 38s ease-in-out infinite alternate;
-}
-.cloud.slow {
-  animation-duration: 56s;
-  animation-direction: alternate-reverse;
-}
-@keyframes drift {
-  from { transform: translateX(-50px); }
-  to { transform: translateX(60px); }
-}
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
@@ -63,10 +55,6 @@
 @keyframes rise {
   from { opacity: 0; transform: translateY(24px); }
   to { opacity: 1; transform: none; }
-}
-@keyframes bookopen {
-  from { transform: scaleX(0.06); }
-  to { transform: none; }
 }
 @keyframes beamspread {
   from { transform: scaleX(0); opacity: 0; }
@@ -82,16 +70,138 @@
 .rise { animation: rise 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 .rise.d2 { animation-delay: 0.25s; }
 .rise.d3 { animation-delay: 0.5s; }
-.bookhalf {
-  transform-box: view-box;
-  transform-origin: 720px 650px;
-  animation: bookopen 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s both;
-}
 .beamglow {
   transform-box: view-box;
   transform-origin: 720px 320px;
   animation: beamspread 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 1.4s both;
 }
+
+/* Hero sky: five looks, one per prayer time, set on .sky-hero[data-prayer] by Hero.astro.
+   Registered so the colours fade into each other when the prayer time changes. */
+@property --sky-1 { syntax: '<color>'; inherits: true; initial-value: #6c9fd8; }
+@property --sky-2 { syntax: '<color>'; inherits: true; initial-value: #a2c6ec; }
+@property --sky-3 { syntax: '<color>'; inherits: true; initial-value: #d5e6f6; }
+@property --sky-4 { syntax: '<color>'; inherits: true; initial-value: #eef2f5; }
+@property --sky-glow { syntax: '<color>'; inherits: true; initial-value: rgba(255, 246, 225, 0.5); }
+@property --cloud-lit { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --cloud-shade { syntax: '<color>'; inherits: true; initial-value: #c9d7ea; }
+@property --sky-text { syntax: '<color>'; inherits: true; initial-value: #171a3a; }
+@property --sky-title { syntax: '<color>'; inherits: true; initial-value: #171a3a; }
+@property --beam { syntax: '<color>'; inherits: true; initial-value: #fff8ea; }
+@property --cloud-op { syntax: '<number>'; inherits: true; initial-value: 0.95; }
+@property --stars-op { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --beam-op { syntax: '<number>'; inherits: true; initial-value: 0.5; }
+@property --rehal-b { syntax: '<number>'; inherits: true; initial-value: 1; }
+
+.sky-hero {
+  color: var(--sky-text);
+  transition: --sky-1 1.6s, --sky-2 1.6s, --sky-3 1.6s, --sky-4 1.6s, --sky-glow 1.6s, --cloud-lit 1.6s, --cloud-shade 1.6s,
+    --sky-text 1.6s, --sky-title 1.6s, --beam 1.6s, --cloud-op 1.6s, --stars-op 1.6s, --beam-op 1.6s, --rehal-b 1.6s;
+}
+.sky-hero[data-prayer="fajr"] {
+  --sky-1: #27305f; --sky-2: #5f6c9f; --sky-3: #c9a9bd; --sky-4: #f4cfb2; --sky-glow: rgba(255, 190, 150, 0.7);
+  --cloud-lit: #ffe4dc; --cloud-shade: #7680a8; --sky-text: #f7f3ee; --sky-title: #f7f3ee; --beam: #ffd3c4;
+  --cloud-op: 0.8; --stars-op: 0.55; --beam-op: 0.6; --rehal-b: 0.9;
+}
+.sky-hero[data-prayer="dhuhr"] {
+  --sky-1: #6c9fd8; --sky-2: #a2c6ec; --sky-3: #d5e6f6; --sky-4: #eef2f5; --sky-glow: rgba(255, 246, 225, 0.5);
+  --cloud-lit: #ffffff; --cloud-shade: #c9d7ea; --sky-text: #171a3a; --sky-title: #171a3a; --beam: #fff8ea;
+  --cloud-op: 0.95; --stars-op: 0; --beam-op: 0.5; --rehal-b: 1;
+}
+.sky-hero[data-prayer="asr"] {
+  --sky-1: #86aad6; --sky-2: #bcd2ea; --sky-3: #ecdfcb; --sky-4: #f6e8d4; --sky-glow: rgba(255, 214, 160, 0.6);
+  --cloud-lit: #fff3df; --cloud-shade: #c9c8d3; --sky-text: #171a3a; --sky-title: #171a3a; --beam: #fff6e6;
+  --cloud-op: 0.9; --stars-op: 0; --beam-op: 0.5; --rehal-b: 1;
+}
+.sky-hero[data-prayer="maghrib"] {
+  --sky-1: #4f5c93; --sky-2: #a685a7; --sky-3: #efa486; --sky-4: #fbd0a5; --sky-glow: rgba(255, 170, 120, 0.75);
+  --cloud-lit: #ffc8a6; --cloud-shade: #8a7ba3; --sky-text: #171a3a; --sky-title: #171a3a; --beam: #ffbb8e;
+  --cloud-op: 0.85; --stars-op: 0.15; --beam-op: 0.6; --rehal-b: 0.95;
+}
+.sky-hero[data-prayer="isha"] {
+  --sky-1: #090e2c; --sky-2: #18204e; --sky-3: #2f3a6c; --sky-4: #8d93b6; --sky-glow: rgba(150, 170, 255, 0.25);
+  --cloud-lit: #4a5584; --cloud-shade: #1a2148; --sky-text: #c8cde6; --sky-title: #f6f4ee; --beam: #c2cdff;
+  --cloud-op: 0.32; --stars-op: 1; --beam-op: 0.7; --rehal-b: 0.78;
+}
+.sky-gradient {
+  background: linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 34%, var(--sky-3) 66%, var(--sky-4) 86%, var(--color-sand) 100%);
+}
+.sky-glow { background: radial-gradient(ellipse 60% 42% at 50% 96%, var(--sky-glow), transparent 70%); }
+.sky-stars { opacity: var(--stars-op); }
+.sky-title { color: var(--sky-title); }
+.sky-hero[data-prayer="isha"] .sky-title { text-shadow: 0 0 28px rgba(194, 205, 255, 0.35); }
+.sky-subtitle { letter-spacing: 0.01em; text-shadow: 0 0 18px var(--sky-2); }
+.sky-bismillah {
+  -webkit-mask: url(/bismillah.svg) center / contain no-repeat;
+  mask: url(/bismillah.svg) center / contain no-repeat;
+}
+
+/* Clouds are neutral photo cutouts, tinted by the sky: lit colour on top, shade below, cut to each cloud's own shape. */
+.sky-cloud {
+  position: absolute;
+  width: var(--w);
+  opacity: var(--cloud-op);
+  --src: var(--img);
+}
+.sky-cloud::before,
+.sky-cloud::after { content: ""; position: absolute; inset: 0; background-size: 100% 100%; }
+.sky-cloud::before { background-image: var(--src); }
+.sky-cloud::after {
+  background-image: linear-gradient(var(--cloud-lit) 20%, var(--cloud-shade));
+  mix-blend-mode: multiply;
+  -webkit-mask: var(--src) 0 0 / 100% 100%;
+  mask: var(--src) 0 0 / 100% 100%;
+}
+.cloud-oval { --img: url(/hero/cloud-oval.webp); --img-sm: url(/hero/cloud-oval-sm.webp); --w: max(30vw, 300px); aspect-ratio: 878 / 918; left: -9vw; top: -5vw; }
+.cloud-arc { --img: url(/hero/cloud-arc.webp); --img-sm: url(/hero/cloud-arc-sm.webp); --w: max(44vw, 380px); aspect-ratio: 1305 / 1510; right: -12vw; top: -9vw; }
+.cloud-tower { --img: url(/hero/cloud-tower.webp); --img-sm: url(/hero/cloud-tower-sm.webp); --w: max(20vw, 180px); aspect-ratio: 857 / 1387; right: -5vw; top: 17vw; }
+.cloud-bank { --img: url(/hero/cloud-bank.webp); --img-sm: url(/hero/cloud-bank-sm.webp); aspect-ratio: 1714 / 898; }
+.cloud-bank-mid { --w: max(62vw, 560px); left: 50%; margin-left: calc(var(--w) / -2); bottom: -15vw; }
+.cloud-bank-left { --w: max(72vw, 600px); left: -22vw; bottom: -12vw; }
+.cloud-bank-right { --w: max(76vw, 620px); right: -24vw; bottom: -14vw; transform: scaleX(-1); }
+@media (max-width: 900px) {
+  .sky-cloud { --src: var(--img-sm); }
+}
+
+.sky-beam { opacity: var(--beam-op); }
+@media (max-width: 767px) {
+  .sky-beam { opacity: calc(var(--beam-op) * 0.65); }
+}
+.sky-beam-stop { stop-color: var(--beam); }
+.sky-motes { stroke: var(--beam); }
+.sky-motes line { stroke-width: 0.9px; }
+
+/* The open Quran on its rehal, in 1440×820 hero coordinates: the spine sits where the beam fades out. */
+.sky-rehal {
+  position: absolute;
+  left: 610px;
+  top: 567px;
+  width: 220px;
+  aspect-ratio: 1671 / 941;
+  filter: brightness(var(--rehal-b));
+  animation: rise 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s both;
+}
+.sky-rehal img { display: block; width: 100%; height: 100%; }
+.sky-rehal-tint,
+.sky-rehal-lift {
+  position: absolute;
+  inset: 0;
+  -webkit-mask: url(/hero/rehal.webp) 0 0 / 100% 100%;
+  mask: url(/hero/rehal.webp) 0 0 / 100% 100%;
+}
+/* the beam lands on the open pages: its colour washes the top, and a soft lift brightens the paper */
+.sky-rehal-tint { background: radial-gradient(ellipse 60% 65% at 50% 22%, var(--beam), transparent 75%); mix-blend-mode: soft-light; }
+.sky-rehal-lift { background: radial-gradient(ellipse 34% 30% at 50% 34%, rgba(255, 255, 255, 0.5), transparent 80%); mix-blend-mode: screen; opacity: 0.55; }
+.sky-rehal-shadow {
+  position: absolute;
+  left: 620px;
+  top: 668px;
+  width: 200px;
+  height: 28px;
+  background: radial-gradient(closest-side, rgba(15, 18, 40, 0.14), rgba(15, 18, 40, 0));
+  filter: blur(10px);
+}
+
 .card { transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .card:hover { transform: translateY(-6px); }
 
