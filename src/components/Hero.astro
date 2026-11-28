@@ -10,7 +10,9 @@ interface Props {
 const { lang } = Astro.props
 const t = useT(lang)
 const other = t.switchLang.lang as Lang
-const startUrl = `${READER_URL}/1`
+// Start reading opens the reader's surah list; the continue pill resumes at Al-Fatihah 1:1.
+const startUrl = `${READER_URL}/`
+const continueUrl = `${READER_URL}/1`
 const navLink = 'flex h-11 items-center'
 ---
 
@@ -109,7 +111,7 @@ const navLink = 'flex h-11 items-center'
   <span class="absolute top-[722px] right-0 left-0 hidden text-center text-xs tracking-[.14em] text-[#4f5270] md:block">{t.hero.scroll}</span>
 
   <a
-    href={startUrl}
+    href={continueUrl}
     class="absolute right-4 bottom-6 left-4 flex items-center gap-[18px] rounded-xl bg-white py-3.5 pr-[18px] pl-[22px] shadow-[0_4px_20px_rgba(23,26,58,.06)] md:right-8 md:bottom-8 md:left-auto"
   >
     <span class="flex flex-1 flex-col">
