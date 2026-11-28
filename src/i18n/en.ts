@@ -23,7 +23,6 @@ export default {
   hero: {
     title: 'The Quran',
     subtitle: ['Read, listen and study the Quran', 'with Thai meanings'],
-    bookAria: 'Start reading',
     scroll: 'Scroll down to begin',
     pillLabel: 'Start reading',
     pillValue: 'Choose a Surah',
