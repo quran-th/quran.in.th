@@ -17,6 +17,8 @@ npm run check     # astro check + worker type-check
 npm run deploy    # build and deploy to Cloudflare
 ```
 
+Pushing to `main` deploys automatically (`.github/workflows/deploy.yml`: type check, build, `wrangler deploy`), using the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets. `npm run deploy` still works for a manual deploy.
+
 ## How it is served
 
 `astro build` writes two static pages, `dist/th/` and `dist/en/`, plus a Markdown copy of each (`index.md`). Workers Static Assets serves `dist/`; `worker/index.ts` runs first only for these paths:
