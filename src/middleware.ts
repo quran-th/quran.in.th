@@ -35,7 +35,8 @@ function keepThaiPhrases(html: string): string {
         return part
       }
       if (skipping > 0 || !/[฀-๿]/.test(part)) return part
-      const kept = part.replace(pattern, (w) => `<span class="th-keep">${w}</span>`)
+      // <wbr> on each side: iOS Safari will not break between two adjacent no-wrap phrases on its own.
+      const kept = part.replace(pattern, (w) => `<wbr><span class="th-keep">${w}</span><wbr>`)
       // One wrapper per text run, so a flex parent sees one item instead of spacing each phrase by its gap.
       return kept === part ? part : `<span>${kept}</span>`
     })
