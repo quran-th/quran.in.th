@@ -6,64 +6,109 @@ interface Props {
 }
 
 const t = useT(Astro.props.lang).modes
+
+// Real captures of read.quran.in.th. `bar` is the colour of the reader's header, used for the
+// mock status bar so the Dynamic Island does not sit on top of the reader's own header.
 const modes = [
-  { label: t.buttons.verse, href: `${READER_URL}/1` },
-  { label: t.buttons.mushaf, href: `${READER_URL}/page/1` },
-  { label: t.buttons.book, href: `${READER_URL}/page/1?mode=book` },
+  { id: 'verse', tab: t.tabs.verse, title: t.verseCaption, desc: t.verseDesc, alt: t.verseFigure, img: '/previews/verse.webp', w: 660, h: 1429, device: 'phone', bar: '#ffffff', href: `${READER_URL}/1` },
+  { id: 'mushaf', tab: t.tabs.mushaf, title: t.mushafCaption, desc: t.mushafDesc, alt: t.mushafFigure, img: '/previews/mushaf.webp', w: 660, h: 1429, device: 'phone', bar: '#e9e4da', href: `${READER_URL}/page/1` },
+  { id: 'book', tab: t.tabs.book, title: t.bookCaption, desc: t.bookDesc, alt: t.bookFigure, img: '/previews/book.webp', w: 1080, h: 750, device: 'tablet', bar: '', href: `${READER_URL}/page/1?mode=book` },
 ]
-// Real captures of read.quran.in.th (phone for Ayah and Mushaf, landscape tablet for the book spread).
-const phone = 'block h-auto w-full rounded-[24px]'
+const frame = 'bg-[#1b1c22] shadow-[0_30px_70px_rgba(23,26,58,.18)]'
+const sideButton = 'absolute w-[3px] bg-[#1b1c22]'
 ---
 
-<section class="relative flex flex-col items-center gap-14 overflow-hidden px-4 py-20 xl:block xl:h-[900px] xl:p-0">
-  <div class="spin absolute top-1/2 left-1/2 -mt-[480px] -ml-[480px] box-border size-[960px] rounded-full border-[1.5px] border-dashed border-ring"></div>
-  <div class="spinback absolute top-1/2 left-1/2 -mt-[230px] -ml-[230px] box-border size-[460px] rounded-full border-[1.5px] border-dashed border-ring"></div>
-  <div class="spin-slow absolute top-1/2 left-1/2 -mt-[180px] -ml-[180px] size-[360px] opacity-90" aria-hidden="true">
-    <svg width="360" height="360" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" fill="#ffffff" /><rect x="5" y="5" width="14" height="14" fill="#ffffff" transform="rotate(45 12 12)" /></svg>
-  </div>
+<section id="modes" class="relative overflow-x-clip px-4 pt-20 pb-16 md:pt-28 md:pb-24">
+  <div class="mx-auto flex max-w-[1100px] flex-col items-center gap-8 md:gap-10">
+    <div class="text-center">
+      <h2 class="m-0 text-[28px] leading-[1.35] font-normal md:text-[40px]">{t.lead}</h2>
+      <p class="mt-2 text-[17px] leading-normal text-muted md:text-[19px]">{t.sub}</p>
+    </div>
 
-  <div class="relative flex flex-col items-center gap-7 text-center xl:z-10 xl:h-full xl:justify-center xl:px-6">
-    <h2 class="m-0 max-w-[640px] text-[26px] leading-[1.45] font-normal md:text-[34px]">
-      {t.lead}<br /><span class="text-faint">{t.sub}</span>
-    </h2>
-    <div class="flex flex-wrap justify-center gap-2">
-      {modes.map((m) => (
-        <a href={m.href} class="flex h-11 items-center rounded-lg border border-ink bg-sand px-5 text-sm">{m.label}</a>
+    <div role="tablist" aria-label={t.tabsAria} class="flex w-full max-w-[420px] gap-1 rounded-[14px] bg-[#e9e8e2] p-1" data-mode-tabs>
+      {modes.map((m, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`mode-tab-${m.id}`}
+          aria-controls={`mode-panel-${m.id}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+          class="h-11 flex-1 cursor-pointer rounded-[10px] text-[15px] text-muted transition-[background-color,color,box-shadow] duration-200 aria-selected:bg-white aria-selected:text-ink aria-selected:shadow-[0_1px_3px_rgba(23,26,58,.12)]"
+        >
+          {m.tab}
+        </button>
       ))}
     </div>
-  </div>
 
-  <div class="relative flex flex-wrap items-start justify-center gap-x-10 gap-y-14 xl:contents">
-    <figure
-      class="bob m-0 flex w-[200px] flex-col items-center gap-3 xl:absolute xl:top-[50px] xl:left-1/2 xl:-ml-[580px]"
-      style="--r:-7deg"
-    >
-      <div class="w-full rounded-[30px] bg-white p-[7px] shadow-[0_20px_50px_rgba(23,26,58,.14)]">
-        <img src="/previews/verse.webp" alt={t.verseFigure} width="660" height="1429" loading="lazy" decoding="async" class={phone} />
-      </div>
-      <figcaption class="text-[13px]">{t.verseCaption}</figcaption>
-    </figure>
+    <div class="relative h-[520px] w-full md:h-[640px]">
+      <div aria-hidden="true" class="absolute top-[30px] left-1/2 hidden size-[600px] -translate-x-1/2 rounded-full border-[1.5px] border-dashed border-ring md:block"></div>
 
-    <figure
-      class="bob b2 m-0 flex w-[200px] flex-col items-center gap-3 xl:absolute xl:top-[330px] xl:left-1/2 xl:ml-[340px]"
-      style="--r:6deg"
-    >
-      <div class="w-full rounded-[30px] bg-white p-[7px] shadow-[0_24px_60px_rgba(23,26,58,.16)]">
-        <img src="/previews/mushaf.webp" alt={t.mushafFigure} width="660" height="1429" loading="lazy" decoding="async" class={phone} />
-      </div>
-      <figcaption class="text-[13px]">{t.mushafCaption}</figcaption>
-    </figure>
+      {modes.map((m, i) => (
+        <div
+          role="tabpanel"
+          id={`mode-panel-${m.id}`}
+          aria-labelledby={`mode-tab-${m.id}`}
+          data-active={i === 0 ? 'true' : 'false'}
+          class="absolute inset-0 flex justify-center transition-[opacity,visibility] duration-300 data-[active=false]:invisible data-[active=false]:opacity-0"
+        >
+          <div class={`device-fade pointer-events-none -mt-[52px] h-fit shrink-0 p-[60px] ${m.device === 'tablet' ? 'device-fade-tablet' : ''}`}>
+          {m.device === 'phone' ? (
+            <div class={`relative h-fit w-[272px] rounded-[46px] p-[9px] md:w-[320px] md:rounded-[54px] md:p-[11px] ${frame}`}>
+              <span aria-hidden="true" class={`${sideButton} top-[96px] -left-[3px] h-[26px] rounded-l-sm md:top-[112px] md:h-[30px]`}></span>
+              <span aria-hidden="true" class={`${sideButton} top-[140px] -left-[3px] h-[46px] rounded-l-sm md:top-[164px] md:h-[54px]`}></span>
+              <span aria-hidden="true" class={`${sideButton} top-[196px] -left-[3px] h-[46px] rounded-l-sm md:top-[230px] md:h-[54px]`}></span>
+              <span aria-hidden="true" class={`${sideButton} top-[160px] -right-[3px] h-[70px] rounded-r-sm md:top-[188px] md:h-[82px]`}></span>
+              <div class="relative overflow-hidden rounded-[37px] md:rounded-[43px]" style={`background:${m.bar}`}>
+                <div aria-hidden="true" class="h-[34px] md:h-[40px]"></div>
+                <span aria-hidden="true" class="absolute top-[9px] left-1/2 h-[24px] w-[80px] -translate-x-1/2 rounded-full bg-black md:top-[11px] md:h-[28px] md:w-[94px]"></span>
+                <img src={m.img} alt={m.alt} width={m.w} height={m.h} loading="lazy" decoding="async" class="block h-auto w-full" />
+              </div>
+            </div>
+          ) : (
+            <div class={`relative mt-[80px] h-fit w-[350px] max-w-none shrink-0 rounded-[20px] p-[8px] md:mt-6 md:w-[780px] md:rounded-[34px] md:p-[14px] ${frame}`}>
+              <img src={m.img} alt={m.alt} width={m.w} height={m.h} loading="lazy" decoding="async" class="block h-auto w-full rounded-[13px] md:rounded-[21px]" />
+            </div>
+          )}
+          </div>
 
-    <figure
-      class="bob b3 m-0 flex w-[360px] max-w-full flex-col items-center gap-3 xl:absolute xl:top-[585px] xl:left-1/2 xl:-ml-[560px]"
-      style="--r:-3deg"
-    >
-      <div class="w-full rounded-[22px] bg-white p-[9px] shadow-[0_20px_50px_rgba(23,26,58,.14)]">
-        <img src="/previews/book.webp" alt={t.bookFigure} width="1080" height="750" loading="lazy" decoding="async" class="block h-auto w-full rounded-[14px]" />
-      </div>
-      <figcaption class="text-[13px]">{t.bookCaption}</figcaption>
-    </figure>
+          <div class="absolute inset-x-0 bottom-0 z-10 flex flex-col items-center gap-2 px-6 pb-1 text-center">
+            <h3 class="m-0 text-[22px] font-medium md:text-[28px]">{m.title}</h3>
+            <p class="m-0 max-w-[400px] text-[15px] leading-[1.6] text-muted md:text-[17px]">{m.desc}</p>
+            <a href={m.href} class="mt-1 inline-flex h-11 items-center gap-2 rounded-lg border border-ink px-5 text-[15px]">
+              {t.open}
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </a>
+          </div>
+        </div>
+      ))}
+    </div>
   </div>
 </section>
 
 <div class="h-px bg-rule"></div>
+
+<script is:inline>
+  {
+    const tabs = [...document.querySelectorAll('[data-mode-tabs] [role="tab"]')]
+    const select = (tab) => {
+      for (const t of tabs) {
+        const on = t === tab
+        t.setAttribute('aria-selected', String(on))
+        t.tabIndex = on ? 0 : -1
+        document.getElementById(t.getAttribute('aria-controls')).dataset.active = String(on)
+      }
+    }
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(tab))
+      tab.addEventListener('keydown', (e) => {
+        const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+        if (!step) return
+        e.preventDefault()
+        const next = tabs[(i + step + tabs.length) % tabs.length]
+        select(next)
+        next.focus()
+      })
+    })
+  }
+</script>
