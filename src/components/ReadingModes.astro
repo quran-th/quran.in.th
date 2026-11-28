@@ -12,20 +12,24 @@ const t = useT(Astro.props.lang).modes
 const modes = [
   { id: 'verse', tab: t.tabs.verse, title: t.verseCaption, desc: t.verseDesc, alt: t.verseFigure, img: '/previews/verse.webp', w: 660, h: 1429, device: 'phone', bar: '#ffffff', href: `${READER_URL}/1` },
   { id: 'mushaf', tab: t.tabs.mushaf, title: t.mushafCaption, desc: t.mushafDesc, alt: t.mushafFigure, img: '/previews/mushaf.webp', w: 660, h: 1429, device: 'phone', bar: '#e9e4da', href: `${READER_URL}/page/1` },
-  { id: 'book', tab: t.tabs.book, title: t.bookCaption, desc: t.bookDesc, alt: t.bookFigure, img: '/previews/book.webp', w: 1080, h: 750, device: 'tablet', bar: '', href: `${READER_URL}/page/1?mode=book` },
+  { id: 'book', tab: t.tabs.book, title: t.bookCaption, desc: t.bookDesc, alt: t.bookFigure, img: '/previews/book.webp', w: 1080, h: 750, device: 'tablet', bar: '', href: `${READER_URL}/page/1` },
 ]
 const frame = 'bg-[#1b1c22] shadow-[0_30px_70px_rgba(23,26,58,.18)]'
 const sideButton = 'absolute w-[3px] bg-[#1b1c22]'
+// Inactive tab content stays in the HTML (for crawlers) but is hidden and faded out.
+const swap = 'transition-[opacity,visibility] duration-300 data-[active=false]:invisible data-[active=false]:opacity-0'
 ---
 
-<section id="modes" class="relative overflow-x-clip px-4 pt-20 pb-16 md:pt-28 md:pb-24">
-  <div class="mx-auto flex max-w-[1100px] flex-col items-center gap-8 md:gap-10">
-    <div class="text-center">
+<section id="modes" class="relative overflow-x-clip px-4 pt-20 pb-16 md:px-10 md:pt-28 md:pb-24">
+  <!-- Phone: heading, tabs, then the device with its text laid over the faded bottom.
+       Desktop: heading, tabs and text in a left column; the whole device on the right. -->
+  <div class="mx-auto grid max-w-[1160px] items-start gap-x-16 gap-y-8 [grid-template-areas:'head'_'tabs'_'stage'] md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] md:grid-rows-[1fr_auto_auto_auto_1fr] md:gap-y-0 md:[grid-template-areas:'._stage'_'head_stage'_'tabs_stage'_'text_stage'_'._stage']">
+    <div class="text-center [grid-area:head] md:mb-10 md:text-left">
       <h2 class="m-0 text-[28px] leading-[1.35] font-normal md:text-[40px]">{t.lead}</h2>
       <p class="mt-2 text-[17px] leading-normal text-muted md:text-[19px]">{t.sub}</p>
     </div>
 
-    <div role="tablist" aria-label={t.tabsAria} class="flex w-full max-w-[420px] gap-1 rounded-[14px] bg-[#e9e8e2] p-1" data-mode-tabs>
+    <div role="tablist" aria-label={t.tabsAria} class="mx-auto flex w-full max-w-[420px] gap-1 rounded-[14px] bg-[#e9e8e2] p-1 [grid-area:tabs] md:mx-0" data-mode-tabs>
       {modes.map((m, i) => (
         <button
           type="button"
@@ -34,6 +38,7 @@ const sideButton = 'absolute w-[3px] bg-[#1b1c22]'
           aria-controls={`mode-panel-${m.id}`}
           aria-selected={i === 0 ? 'true' : 'false'}
           tabindex={i === 0 ? 0 : -1}
+          data-mode-id={m.id}
           class="h-11 flex-1 cursor-pointer rounded-[10px] text-[15px] text-muted transition-[background-color,color,box-shadow] duration-200 aria-selected:bg-white aria-selected:text-ink aria-selected:shadow-[0_1px_3px_rgba(23,26,58,.12)]"
         >
           {m.tab}
@@ -41,45 +46,52 @@ const sideButton = 'absolute w-[3px] bg-[#1b1c22]'
       ))}
     </div>
 
-    <div class="relative h-[520px] w-full md:h-[640px]">
-      <div aria-hidden="true" class="absolute top-[30px] left-1/2 hidden size-[600px] -translate-x-1/2 rounded-full border-[1.5px] border-dashed border-ring md:block"></div>
+    <div class="relative grid h-[520px] grid-rows-[minmax(0,1fr)] [grid-area:stage] md:h-[700px] md:items-center">
+      <div aria-hidden="true" class="absolute top-1/2 left-1/2 hidden size-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-dashed border-ring md:block"></div>
+      {modes.map((m, i) => (
+        <div
+          data-mode={m.id}
+          data-active={i === 0 ? 'true' : 'false'}
+          class={`relative flex h-full justify-center [grid-area:1/1] [clip-path:inset(-160px_-160px_2px_-160px)] md:h-auto md:items-center md:[clip-path:none] ${swap}`}
+        >
+          {m.device === 'phone' ? (
+            <div class={`relative mt-2 h-fit w-[272px] shrink-0 rounded-[46px] p-[9px] md:mt-0 md:w-[300px] md:rounded-[52px] md:p-[10px] ${frame}`}>
+              <span aria-hidden="true" class={`${sideButton} top-[96px] -left-[3px] h-[26px] rounded-l-sm md:top-[106px] md:h-[28px]`}></span>
+              <span aria-hidden="true" class={`${sideButton} top-[140px] -left-[3px] h-[46px] rounded-l-sm md:top-[154px] md:h-[50px]`}></span>
+              <span aria-hidden="true" class={`${sideButton} top-[196px] -left-[3px] h-[46px] rounded-l-sm md:top-[216px] md:h-[50px]`}></span>
+              <span aria-hidden="true" class={`${sideButton} top-[160px] -right-[3px] h-[70px] rounded-r-sm md:top-[176px] md:h-[78px]`}></span>
+              <div class="relative overflow-hidden rounded-[37px] md:rounded-[42px]" style={`background:${m.bar}`}>
+                <div aria-hidden="true" class="h-[34px] md:h-[38px]"></div>
+                <span aria-hidden="true" class="absolute top-[9px] left-1/2 h-[24px] w-[80px] -translate-x-1/2 rounded-full bg-black md:top-[10px] md:h-[26px] md:w-[88px]"></span>
+                <img src={m.img} alt={m.alt} width={m.w} height={m.h} loading="lazy" decoding="async" class="block h-auto w-full" />
+              </div>
+            </div>
+          ) : (
+            <div class={`relative mt-[80px] h-fit w-[350px] shrink-0 rounded-[20px] p-[8px] md:mt-0 md:w-full md:max-w-[640px] md:rounded-[30px] md:p-[13px] ${frame}`}>
+              <img src={m.img} alt={m.alt} width={m.w} height={m.h} loading="lazy" decoding="async" class="block h-auto w-full rounded-[13px] md:rounded-[19px]" />
+            </div>
+          )}
+          <div aria-hidden="true" class="pointer-events-none absolute -inset-x-[160px] -bottom-1 h-[62%] bg-linear-to-b from-sand/0 via-sand/92 via-45% to-sand md:hidden"></div>
+        </div>
+      ))}
+    </div>
 
+    <div class="relative z-10 grid self-end [grid-area:stage] md:mt-10 md:self-start md:[grid-area:text]">
       {modes.map((m, i) => (
         <div
           role="tabpanel"
           id={`mode-panel-${m.id}`}
           aria-labelledby={`mode-tab-${m.id}`}
+          data-mode={m.id}
           data-active={i === 0 ? 'true' : 'false'}
-          class="absolute inset-0 flex justify-center transition-[opacity,visibility] duration-300 data-[active=false]:invisible data-[active=false]:opacity-0"
+          class={`flex flex-col items-center gap-2 px-6 pb-1 text-center [grid-area:1/1] md:items-start md:px-0 md:text-left ${swap}`}
         >
-          <div class={`device-fade pointer-events-none -mt-[52px] h-fit shrink-0 p-[60px] ${m.device === 'tablet' ? 'device-fade-tablet' : ''}`}>
-          {m.device === 'phone' ? (
-            <div class={`relative h-fit w-[272px] rounded-[46px] p-[9px] md:w-[320px] md:rounded-[54px] md:p-[11px] ${frame}`}>
-              <span aria-hidden="true" class={`${sideButton} top-[96px] -left-[3px] h-[26px] rounded-l-sm md:top-[112px] md:h-[30px]`}></span>
-              <span aria-hidden="true" class={`${sideButton} top-[140px] -left-[3px] h-[46px] rounded-l-sm md:top-[164px] md:h-[54px]`}></span>
-              <span aria-hidden="true" class={`${sideButton} top-[196px] -left-[3px] h-[46px] rounded-l-sm md:top-[230px] md:h-[54px]`}></span>
-              <span aria-hidden="true" class={`${sideButton} top-[160px] -right-[3px] h-[70px] rounded-r-sm md:top-[188px] md:h-[82px]`}></span>
-              <div class="relative overflow-hidden rounded-[37px] md:rounded-[43px]" style={`background:${m.bar}`}>
-                <div aria-hidden="true" class="h-[34px] md:h-[40px]"></div>
-                <span aria-hidden="true" class="absolute top-[9px] left-1/2 h-[24px] w-[80px] -translate-x-1/2 rounded-full bg-black md:top-[11px] md:h-[28px] md:w-[94px]"></span>
-                <img src={m.img} alt={m.alt} width={m.w} height={m.h} loading="lazy" decoding="async" class="block h-auto w-full" />
-              </div>
-            </div>
-          ) : (
-            <div class={`relative mt-[80px] h-fit w-[350px] max-w-none shrink-0 rounded-[20px] p-[8px] md:mt-6 md:w-[780px] md:rounded-[34px] md:p-[14px] ${frame}`}>
-              <img src={m.img} alt={m.alt} width={m.w} height={m.h} loading="lazy" decoding="async" class="block h-auto w-full rounded-[13px] md:rounded-[21px]" />
-            </div>
-          )}
-          </div>
-
-          <div class="absolute inset-x-0 bottom-0 z-10 flex flex-col items-center gap-2 px-6 pb-1 text-center">
-            <h3 class="m-0 text-[22px] font-medium md:text-[28px]">{m.title}</h3>
-            <p class="m-0 max-w-[400px] text-[15px] leading-[1.6] text-muted md:text-[17px]">{m.desc}</p>
-            <a href={m.href} class="mt-1 inline-flex h-11 items-center gap-2 rounded-lg border border-ink px-5 text-[15px]">
-              {t.open}
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-            </a>
-          </div>
+          <h3 class="m-0 text-[22px] font-medium md:text-[30px]">{m.title}</h3>
+          <p class="m-0 max-w-[400px] text-[15px] leading-[1.6] text-muted md:text-[17px]">{m.desc}</p>
+          <a href={m.href} class="mt-1 inline-flex h-11 items-center gap-2 rounded-lg border border-ink px-5 text-[15px] md:mt-3">
+            {t.open}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </a>
         </div>
       ))}
     </div>
@@ -96,7 +108,7 @@ const sideButton = 'absolute w-[3px] bg-[#1b1c22]'
         const on = t === tab
         t.setAttribute('aria-selected', String(on))
         t.tabIndex = on ? 0 : -1
-        document.getElementById(t.getAttribute('aria-controls')).dataset.active = String(on)
+        for (const el of document.querySelectorAll(`#modes [data-mode="${t.dataset.modeId}"]`)) el.dataset.active = String(on)
       }
     }
     tabs.forEach((tab, i) => {

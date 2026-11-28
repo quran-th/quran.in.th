@@ -42,7 +42,7 @@ export default {
     verseFigure: 'Preview of the Ayah-by-Ayah reading mode',
     verseCaption: 'Ayah by Ayah',
     mushafFigure: 'Preview of Mushaf page 3, Surah Al-Baqarah',
-    mushafCaption: '604-page Mushaf',
+    mushafCaption: 'Mushaf',
     bookFigure: 'Preview of the book reading mode',
     bookCaption: 'Book view',
     buttons: { verse: 'Ayah', mushaf: '604-page Mushaf', book: 'Book' },

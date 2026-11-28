@@ -46,7 +46,7 @@ ${t.modes.sub}
 
 - [${t.modes.buttons.verse}](${READER_URL}/1)
 - [${t.modes.buttons.mushaf}](${READER_URL}/page/1)
-- [${t.modes.buttons.book}](${READER_URL}/page/1?mode=book)
+- [${t.modes.buttons.book}](${READER_URL}/page/1)
 
 ## ${t.hub.heading.join(' ')}
 

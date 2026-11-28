@@ -40,7 +40,7 @@ export default {
     verseFigure: 'ตัวอย่างโหมดอ่านทีละอายะห์',
     verseCaption: 'ทีละอายะห์',
     mushafFigure: 'ตัวอย่างมุศฮัฟหน้า 3 ซูเราะห์อัล-บะเกาะเราะฮ์',
-    mushafCaption: 'มุศฮัฟ 604 หน้า',
+    mushafCaption: 'มุศฮัฟ',
     bookFigure: 'ตัวอย่างโหมดหนังสือ',
     bookCaption: 'แบบหนังสือ',
     buttons: { verse: 'อายะห์', mushaf: 'มุศฮัฟ 604 หน้า', book: 'หนังสือ' },

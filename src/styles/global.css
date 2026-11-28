@@ -113,15 +113,3 @@
 h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
 
-/* Reading-mode devices fade out (with their shadow) under the mode's title; see ReadingModes.astro */
-.device-fade {
-  --fade-start: 300px;
-  --fade-end: 450px;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 var(--fade-start), transparent var(--fade-end));
-  mask-image: linear-gradient(to bottom, #000 0, #000 var(--fade-start), transparent var(--fade-end));
-}
-.device-fade-tablet { --fade-start: 220px; --fade-end: 355px; }
-@media (min-width: 48rem) {
-  .device-fade { --fade-start: 380px; --fade-end: 570px; }
-  .device-fade-tablet { --fade-start: 290px; --fade-end: 470px; }
-}
