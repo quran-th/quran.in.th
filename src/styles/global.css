@@ -107,3 +107,8 @@
   .smil-motion { display: none; }
   .smil-tree { transform: none !important; }
 }
+
+/* Thai line breaking: see src/middleware.ts */
+.th-keep { white-space: nowrap; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
