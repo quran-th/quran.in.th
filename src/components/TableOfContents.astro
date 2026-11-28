@@ -21,7 +21,7 @@ const outlineButton = 'flex h-[46px] w-max items-center gap-3 rounded-lg border 
 ---
 
 <section id="toc" class="flex scroll-mt-6 flex-wrap border-t border-rule">
-  <div class="box-border flex flex-[1_1_360px] flex-col gap-7 px-[5%] pt-20 pb-6 lg:border-r lg:border-rule lg:pt-[110px] lg:pb-20">
+  <div class="box-border flex flex-[1_1_360px] flex-col gap-7 pr-[5%] pl-[max(5%,calc((100vw_-_1240px)/2))] pt-20 pb-6 lg:border-r lg:border-rule lg:pt-[110px] lg:pb-20">
     <h2 class="m-0 text-[clamp(38px,6vw,52px)] leading-[1.15] font-light">{t.heading}</h2>
     <p class="m-0 max-w-[340px] text-[17px] leading-[1.7] text-ink-soft">{t.body}</p>
     <div role="tablist" aria-label={t.tabsAria} class="flex gap-1.5">
@@ -54,7 +54,7 @@ const outlineButton = 'flex h-[46px] w-max items-center gap-3 rounded-lg border 
     </label>
   </div>
 
-  <div class="box-border min-w-0 flex-[999_1_640px] px-[5%] pt-6 pb-20 lg:pt-[90px]">
+  <div class="box-border min-w-0 flex-[999_1_640px] pr-[max(5%,calc((100vw_-_1240px)/2))] pl-[5%] pt-6 pb-20 lg:pt-[90px]">
     <div id="toc-panel-surah" role="tabpanel" aria-labelledby="toc-tab-surah" data-panel="surah">
       <a id="toc-ayah" hidden href={READER_URL} class="mb-4 flex h-[46px] w-max max-w-full items-center gap-3 rounded-lg bg-ink px-[22px] text-sm text-white hover:text-white" data-label={t.goTo}></a>
       <ul id="toc-surahs" class="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))] gap-x-12 p-0 [&.toc-collapsed_[data-extra]]:hidden">

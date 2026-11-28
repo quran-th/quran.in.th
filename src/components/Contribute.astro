@@ -33,7 +33,7 @@ const cards = [
         <span class="relative mt-6 text-[13px] tracking-[.08em] text-muted">{copy.eyebrow}</span>
         <h3 class="relative m-0 text-[28px] leading-[1.2] font-normal md:text-[34px]">{copy.title[0]}<br />{copy.title[1]}</h3>
         <p class="relative m-0 max-w-[440px] text-[17px] leading-[1.65] text-ink-soft">{copy.body}</p>
-        <ul class="relative m-0 flex list-none flex-wrap gap-2 p-0">
+        <ul class="relative m-0 mb-3 flex list-none flex-wrap gap-2 p-0">
           {copy.tags.map((tag) => <li class="rounded-full border border-dashed border-ink px-3 py-1.5 text-[13px]">{tag}</li>)}
         </ul>
         <a
@@ -41,7 +41,7 @@ const cards = [
           target="_blank"
           rel="noopener"
           aria-label={copy.aria}
-          class="relative mt-3 flex h-[46px] items-center gap-3 self-start rounded-lg border border-ink bg-ink pr-[22px] pl-[18px] text-sm text-white hover:text-white"
+          class="relative mt-auto flex h-[46px] items-center gap-3 self-start rounded-lg border border-ink bg-ink pr-[22px] pl-[18px] text-sm text-white hover:text-white"
         >
           <Icon name={brand} size={18} />
           {copy.cta}
