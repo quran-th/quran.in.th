@@ -20,10 +20,16 @@ const sideButton = 'absolute w-[3px] bg-[#1b1c22]'
 const swap = 'transition-[opacity,visibility] duration-300 data-[active=false]:invisible data-[active=false]:opacity-0'
 ---
 
-<section id="modes" class="relative overflow-x-clip px-4 pt-14 pb-16 md:px-10 md:pt-28 md:pb-24">
+<!-- On tall screens the section is one screen per mode: the content stays pinned while the page
+     scrolls, and each screen of scroll (with its own snap point) brings up the next tab. -->
+<section id="modes" class="relative overflow-x-clip tall:h-[calc(var(--modes)*100svh)]" style={`--modes:${modes.length}`} data-modes-scroll>
+  {modes.map((_, i) => (
+    <div aria-hidden="true" data-mode-step class="pointer-events-none absolute inset-x-0 hidden h-px snap-start tall:block" style={`top:${i * 100}svh`}></div>
+  ))}
+  <div class="snap-start px-4 pt-14 pb-16 md:px-10 md:pt-28 md:pb-24 tall:sticky tall:top-0 tall:flex tall:h-svh tall:snap-align-none tall:items-center tall:py-0">
   <!-- Phone: heading, tabs, then the device with its text laid over the faded bottom.
        Desktop: heading, tabs and text in a left column; the whole device on the right. -->
-  <div class="mx-auto grid max-w-[1160px] items-start gap-x-16 gap-y-8 [grid-template-areas:'head'_'tabs'_'stage'] md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] md:grid-rows-[1fr_auto_auto_auto_1fr] md:gap-y-0 md:[grid-template-areas:'._stage'_'head_stage'_'tabs_stage'_'text_stage'_'._stage']">
+  <div class="mx-auto grid w-full max-w-[1160px] items-start gap-x-16 gap-y-8 [grid-template-areas:'head'_'tabs'_'stage'] md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] md:grid-rows-[1fr_auto_auto_auto_1fr] md:gap-y-0 md:[grid-template-areas:'._stage'_'head_stage'_'tabs_stage'_'text_stage'_'._stage']">
     <div class="text-center [grid-area:head] md:mb-10 md:text-left">
       <h2 class="m-0 text-[28px] leading-[1.35] font-normal md:text-[40px]">{t.lead}</h2>
       <p class="mt-2 text-[17px] leading-normal text-muted md:text-[19px]">{t.sub}</p>
@@ -46,7 +52,7 @@ const swap = 'transition-[opacity,visibility] duration-300 data-[active=false]:i
       ))}
     </div>
 
-    <div class="relative grid h-[520px] grid-rows-[minmax(0,1fr)] [grid-area:stage] md:h-[700px] md:items-center">
+    <div class="relative grid h-[520px] grid-rows-[minmax(0,1fr)] [grid-area:stage] md:h-[700px] md:items-center tall:h-[min(700px,calc(100svh-40px))]">
       <div aria-hidden="true" class="absolute top-1/2 left-1/2 hidden size-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-dashed border-ring md:block"></div>
       {modes.map((m, i) => (
         <div
@@ -96,6 +102,7 @@ const swap = 'transition-[opacity,visibility] duration-300 data-[active=false]:i
         </div>
       ))}
     </div>
+  </div>
   </div>
 </section>
 
@@ -160,14 +167,36 @@ const swap = 'transition-[opacity,visibility] duration-300 data-[active=false]:i
       spin(from, to)
     }
 
+    // Tall screens: the scroll position picks the tab, and a tap scrolls to that tab's screen.
+    const section = document.querySelector('[data-modes-scroll]')
+    const steps = [...section.querySelectorAll('[data-mode-step]')]
+    const tall = window.matchMedia('(min-width: 768px) and (min-height: 720px)')
+    const go = (tab) => {
+      if (!tall.matches) return select(tab)
+      const step = steps[tabs.indexOf(tab)]
+      window.scrollTo({ top: step.getBoundingClientRect().top + window.scrollY, behavior: reduce.matches ? 'auto' : 'smooth' })
+    }
+    let ticking = false
+    const follow = () => {
+      ticking = false
+      if (!tall.matches) return
+      const offset = -section.getBoundingClientRect().top
+      if (offset < -window.innerHeight / 2 || offset > section.offsetHeight) return
+      const i = Math.max(0, Math.min(tabs.length - 1, Math.round(offset / window.innerHeight)))
+      select(tabs[i])
+    }
+    window.addEventListener('scroll', () => {
+      if (!ticking) (ticking = true), requestAnimationFrame(follow)
+    }, { passive: true })
+
     tabs.forEach((tab, i) => {
-      tab.addEventListener('click', () => select(tab))
+      tab.addEventListener('click', () => go(tab))
       tab.addEventListener('keydown', (e) => {
         const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
         if (!step) return
         e.preventDefault()
         const next = tabs[(i + step + tabs.length) % tabs.length]
-        select(next)
+        go(next)
         next.focus()
       })
     })

@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Screens with room to pin the reading-modes section while its tabs advance with the scroll. */
+@custom-variant tall (@media (min-width: 768px) and (min-height: 720px));
+
 @theme {
   --font-sans: Anuphan, "Noto Sans Thai", system-ui, sans-serif;
   --font-arabic: Amiri, serif;
@@ -23,6 +26,8 @@
 }
 
 @layer base {
+  /* Loose snapping: each section settles at the top when a scroll ends near it, long ones scroll freely. */
+  html { scroll-snap-type: y proximity; }
   body {
     @apply bg-sand font-sans text-ink;
     -webkit-font-smoothing: antialiased;
