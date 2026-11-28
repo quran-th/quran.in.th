@@ -18,7 +18,7 @@ const stem: Record<TreeKind, string> = { round: 'M0 0 V-12', pine: 'M0 0 V-6', c
 
 <svg viewBox={viewBox} preserveAspectRatio={fit} aria-hidden="true" class={className}>
   <path d={path} fill="none" stroke="#171a3a" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="4 6" />
-  <g fill="#171a3a" fill-opacity=".85" stroke="#171a3a" stroke-opacity=".85" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <g fill="#171a3a" stroke="#171a3a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
     {trees.map(([x, y, scale, kind, sprout]) => (
       <g transform={`translate(${x} ${y}) scale(${scale})`}>
         <g transform="scale(0)" class="smil-tree">
@@ -51,7 +51,7 @@ const stem: Record<TreeKind, string> = { round: 'M0 0 V-12', pine: 'M0 0 V-6', c
       </g>
     ))}
   </g>
-  <g fill="#171a3a" fill-opacity=".85" class="smil-motion">
+  <g fill="#171a3a" class="smil-motion">
     {birds.map(([x, y, flap, begin, appear]) => (
       <g transform={`translate(${x} ${y})`}>
         <g opacity="0">

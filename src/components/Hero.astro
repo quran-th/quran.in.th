@@ -2,6 +2,7 @@
 import Icon from './Icon.astro'
 import { READER_URL, langUrl, useT, type Lang } from '../i18n'
 import { motes } from '../data/art'
+import { surahs } from '../data/surahs'
 
 interface Props {
   lang: Lang
@@ -10,8 +11,9 @@ interface Props {
 const { lang } = Astro.props
 const t = useT(lang)
 const other = t.switchLang.lang as Lang
-// The home page cannot see reading history on read.quran.in.th, so every start action opens the surah list.
 const startUrl = `${READER_URL}/`
+// Surah names for the "continue reading" pill, which is filled in from the reader's last_read cookie.
+const surahNames = JSON.stringify(surahs.map((s) => (lang === 'th' ? s.nameTh : s.nameEn)))
 const navLink = 'flex h-11 items-center'
 ---
 
@@ -56,7 +58,7 @@ const navLink = 'flex h-11 items-center'
     </g>
   </svg>
 
-  <header class="relative flex items-center justify-between px-4 pt-5 md:px-[max(40px,calc((100vw_-_1240px)/2))] md:pt-10">
+  <header class="relative flex items-center justify-between px-4 pt-5 md:px-10 md:pt-10">
     <a href={langUrl(lang)} aria-label={t.nav.home} class="flex items-center gap-2 text-lg md:absolute md:top-11 md:left-1/2 md:-translate-x-1/2 md:gap-2.5 md:text-[22px]">
       <Icon name="star" size={26} class="size-5 md:size-[26px]" />
       <span><span class="font-semibold">quran</span><span class="font-light">.in.th</span></span>
@@ -111,15 +113,47 @@ const navLink = 'flex h-11 items-center'
 
   <a
     href={startUrl}
+    data-resume-pill
+    data-reader={READER_URL}
+    data-names={surahNames}
+    data-label={t.hero.resumeLabel}
+    data-listen={t.hero.listenLabel}
+    data-page={t.hero.pageLabel}
     class="absolute right-4 bottom-6 left-4 flex items-center gap-[18px] rounded-xl bg-white py-3.5 pr-[18px] pl-[22px] shadow-[0_4px_20px_rgba(23,26,58,.06)] md:right-[max(40px,calc((100vw_-_1240px)/2))] md:bottom-8 md:left-auto"
   >
     <span class="flex flex-1 flex-col">
-      <span class="text-xs text-muted">{t.hero.pillLabel}</span>
-      <span class="text-[17px]">{t.hero.pillValue}</span>
+      <span class="text-xs text-muted" data-pill-label>{t.hero.pillLabel}</span>
+      <span class="text-[17px]" data-pill-value>{t.hero.pillValue}</span>
     </span>
     <Icon name="arrow" size={18} />
   </a>
 </section>
+
+<script is:inline>
+  {
+    // read.quran.in.th saves the reading route (/2/255, /page/3, /page/3?mode=book&ayah=2:6) in a
+    // cookie shared across *.quran.in.th, or /2/255?play while listening; with one, the pill resumes
+    // there (playing again if the reader was listening) instead of opening the surah list.
+    const pill = document.querySelector('[data-resume-pill]')
+    const saved = document.cookie.match(/(?:^|;\s*)last_read=([^;]+)/)
+    if (pill && saved) {
+      const route = decodeURIComponent(saved[1])
+      const names = JSON.parse(pill.dataset.names)
+      const verse = route.match(/^\/(\d{1,3})(?:\/(\d{1,3}))?(?:\?|$)/)
+      const page = route.match(/^\/page\/(\d{1,3})/)
+      const bookAyah = route.match(/[?&]ayah=(\d{1,3}):(\d{1,3})/)
+      let value = null
+      if (verse && names[verse[1] - 1]) value = `${names[verse[1] - 1]} ${verse[1]}:${verse[2] || 1}`
+      else if (page && bookAyah && names[bookAyah[1] - 1]) value = `${names[bookAyah[1] - 1]} ${bookAyah[1]}:${bookAyah[2]}`
+      else if (page) value = `${pill.dataset.page} ${page[1]}`
+      if (value) {
+        pill.href = pill.dataset.reader + route
+        pill.querySelector('[data-pill-label]').textContent = /[?&]play\b/.test(route) ? pill.dataset.listen : pill.dataset.label
+        pill.querySelector('[data-pill-value]').textContent = value
+      }
+    }
+  }
+</script>
 
 <script is:inline>
   {

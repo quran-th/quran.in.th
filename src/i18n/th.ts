@@ -25,6 +25,9 @@ export default {
     scroll: 'เลื่อนลงเพื่อเริ่มต้น',
     pillLabel: 'เริ่มอ่าน',
     pillValue: 'เลือกซูเราะห์',
+    resumeLabel: 'อ่านต่อ',
+    listenLabel: 'ฟังต่อ',
+    pageLabel: 'หน้า',
   },
   continue: {
     heading: ['จากการอ่านทั่วไป', 'สู่การอ่านอย่างรู้ความหมาย'],

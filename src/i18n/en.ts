@@ -27,6 +27,9 @@ export default {
     scroll: 'Scroll down to begin',
     pillLabel: 'Start reading',
     pillValue: 'Choose a Surah',
+    resumeLabel: 'Continue reading',
+    listenLabel: 'Continue listening',
+    pageLabel: 'Page',
   },
   continue: {
     heading: ['From simply reciting', 'to reading with understanding'],
