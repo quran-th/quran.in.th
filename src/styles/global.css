@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: Anuphan, "Noto Sans Thai", system-ui, sans-serif;
+  --font-arabic: Amiri, serif;
+  --color-ink: #171a3a;
+  --color-ink-soft: #2a2d52;
+  --color-ink-mid: #3b3e5c;
+  --color-muted: #5d5f76;
+  --color-faint: #8a8ca0;
+  --color-sand: #f5f4f0;
+  --color-paper: #fbfbf9;
+  --color-cream: #fffdf7;
+  --color-rule: #d6d6dc;
+  --color-chip: #c8c9d2;
+  --color-ring: #c2c3cc;
+  --color-dot: #a9abba;
+  --color-bar: #e6e6ec;
+  --color-ghost: #ecebe6;
+  --color-watermark: #e9e8e3;
+  --color-gold: #8a6f2e;
+  --color-gold-line: #d9cfae;
+}
+
+@layer base {
+  body {
+    @apply bg-sand font-sans text-ink;
+  }
+  a {
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+  a:hover {
+    color: #3a3e6e;
+  }
+}
+
+.cloud {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  filter: blur(28px);
+  animation: drift 38s ease-in-out infinite alternate;
+}
+.cloud.slow {
+  animation-duration: 56s;
+  animation-direction: alternate-reverse;
+}
+@keyframes drift {
+  from { transform: translateX(-50px); }
+  to { transform: translateX(60px); }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes spinback {
+  to { transform: rotate(-360deg); }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(-16px) rotate(calc(var(--r, 0deg) + 3deg)); }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes bookopen {
+  from { transform: scaleX(0.06); }
+  to { transform: none; }
+}
+@keyframes beamspread {
+  from { transform: scaleX(0); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.spin { animation: spin 90s linear infinite; }
+.spin-slow { animation: spin 160s linear infinite; }
+.spinback { animation: spinback 120s linear infinite; }
+.bob { animation: bob 7s ease-in-out infinite; transform: rotate(var(--r, 0deg)); }
+.bob.b2 { animation-duration: 9s; animation-delay: -3s; }
+.bob.b3 { animation-duration: 8s; animation-delay: -5s; }
+.rise { animation: rise 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.rise.d2 { animation-delay: 0.25s; }
+.rise.d3 { animation-delay: 0.5s; }
+.bookhalf {
+  transform-box: view-box;
+  transform-origin: 720px 650px;
+  animation: bookopen 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s both;
+}
+.beamglow {
+  transform-box: view-box;
+  transform-origin: 720px 320px;
+  animation: beamspread 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 1.4s both;
+}
+.card { transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.card:hover { transform: translateY(-6px); }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  /* SMIL ignores CSS animation rules: drop the moving parts and show the grown trees at rest. */
+  .smil-motion { display: none; }
+  .smil-tree { transform: none !important; }
+}

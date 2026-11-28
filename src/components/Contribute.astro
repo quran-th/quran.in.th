@@ -1,0 +1,53 @@
+---
+import Icon from './Icon.astro'
+import { FACEBOOK_URL, GITHUB_DATA_URL, useT, type Lang } from '../i18n'
+
+interface Props {
+  lang: Lang
+}
+
+const t = useT(Astro.props.lang).contribute
+const cards = [
+  { copy: t.data, href: GITHUB_DATA_URL, brand: 'github' as const, art: 'm8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16' },
+  {
+    copy: t.volunteer,
+    href: FACEBOOK_URL,
+    brand: 'facebook' as const,
+    art: 'M13 10.2c-1.7-1.4-4-3-4-5.2a2.1 2.1 0 0 1 4-1 2.1 2.1 0 0 1 4 1c0 2.2-2.3 3.8-4 5.2zM2.5 13.5h3l3.6-1.3c.9-.3 1.8.1 2.1.9.3.8-.1 1.6-.9 1.9l-2.3.9h4.6l5-2.6c.8-.4 1.8-.2 2.2.6.4.7.1 1.6-.6 2L14.4 19.5H2.5',
+  },
+]
+---
+
+<section id="contribute" class="scroll-mt-6 bg-white px-[5%] py-20 md:pt-[110px] md:pb-[120px]">
+  <div class="mx-auto mb-12 flex max-w-[1160px] flex-col items-center gap-[18px] text-center md:mb-16">
+    <h2 class="m-0 text-[clamp(36px,6vw,56px)] leading-[1.15] font-light tracking-[-0.01em]">{t.heading}</h2>
+    <p class="m-0 max-w-[520px] text-[17px] leading-[1.65] text-ink-soft md:text-lg">{t.body[0]}<br class="max-sm:hidden" /> {t.body[1]}</p>
+  </div>
+  <div class="mx-auto grid max-w-[1160px] grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] gap-7">
+    {cards.map(({ copy, href, brand, art }) => (
+      <article class="relative box-border flex flex-col gap-[18px] overflow-hidden rounded-3xl bg-sand p-7 md:p-10">
+        <div class="spin absolute -top-[70px] -right-[70px] box-border size-60 rounded-full border-[1.5px] border-dotted border-dot" aria-hidden="true"></div>
+        <span class="relative flex size-16 items-center justify-center rounded-full bg-white">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#171a3a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={art} /></svg>
+        </span>
+        <span class="relative mt-6 text-[13px] tracking-[.08em] text-muted">{copy.eyebrow}</span>
+        <h3 class="relative m-0 text-[28px] leading-[1.2] font-normal md:text-[34px]">{copy.title[0]}<br />{copy.title[1]}</h3>
+        <p class="relative m-0 max-w-[440px] text-[17px] leading-[1.65] text-ink-soft">{copy.body}</p>
+        <ul class="relative m-0 flex list-none flex-wrap gap-2 p-0">
+          {copy.tags.map((tag) => <li class="rounded-full border border-dashed border-ink px-3 py-1.5 text-[13px]">{tag}</li>)}
+        </ul>
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener"
+          aria-label={copy.aria}
+          class="relative mt-3 flex h-[46px] items-center gap-3 self-start rounded-lg border border-ink bg-ink pr-[22px] pl-[18px] text-sm text-white hover:text-white"
+        >
+          <Icon name={brand} size={18} />
+          {copy.cta}
+          <Icon name="external" size={16} />
+        </a>
+      </article>
+    ))}
+  </div>
+</section>

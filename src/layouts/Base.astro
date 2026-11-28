@@ -1,0 +1,138 @@
+---
+import '../styles/global.css'
+import {
+  FACEBOOK_URL,
+  GITHUB_DATA_URL,
+  GITHUB_ORG_URL,
+  LANGS,
+  LISTEN_URL,
+  READER_URL,
+  SITE_URL,
+  langUrl,
+  useT,
+  type Lang,
+} from '../i18n'
+import { surahs } from '../data/surahs'
+
+interface Props {
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const t = useT(lang)
+const canonical = `${SITE_URL}${langUrl(lang)}`
+const ogImage = `${SITE_URL}/og-${lang}.jpg`
+const otherLangs = LANGS.filter((l) => l !== lang)
+
+const orgId = `${SITE_URL}/#organization`
+const siteId = `${SITE_URL}/#website`
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': orgId,
+      name: t.meta.orgName,
+      alternateName: ['quran.in.th', 'Open Thai Quran Project', 'โครงการอัลกุรอานแปลไทยแบบเปิด'],
+      url: SITE_URL,
+      logo: { '@type': 'ImageObject', url: `${SITE_URL}/icons/icon-512.png`, width: 512, height: 512 },
+      sameAs: [GITHUB_ORG_URL, FACEBOOK_URL],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': siteId,
+      url: `${SITE_URL}/`,
+      name: 'quran.in.th',
+      description: t.meta.description,
+      inLanguage: [...LANGS],
+      publisher: { '@id': orgId },
+    },
+    {
+      '@type': 'WebPage',
+      '@id': `${canonical}#webpage`,
+      url: canonical,
+      name: t.meta.title,
+      description: t.meta.description,
+      inLanguage: lang,
+      isPartOf: { '@id': siteId },
+      publisher: { '@id': orgId },
+      primaryImageOfPage: { '@type': 'ImageObject', url: ogImage, width: 1200, height: 630 },
+      about: {
+        '@type': 'Book',
+        name: t.meta.quranName,
+        alternateName: ['Al-Quran', 'Quran', 'القرآن الكريم', 'อัลกุรอาน'],
+        inLanguage: 'ar',
+        numberOfPages: 604,
+      },
+      relatedLink: [READER_URL, LISTEN_URL, GITHUB_DATA_URL],
+      mainEntity: {
+        '@type': 'ItemList',
+        name: t.meta.surahListName,
+        numberOfItems: surahs.length,
+        itemListElement: surahs.map((s) => ({
+          '@type': 'ListItem',
+          position: s.number,
+          url: `${READER_URL}/${s.number}`,
+          name: lang === 'th' ? `${s.nameTh} (${s.nameAr})` : `${s.nameEn} (${s.nameAr})`,
+        })),
+      },
+    },
+    {
+      '@type': 'Dataset',
+      name: lang === 'th' ? 'ฐานข้อมูลอัลกุรอานแปลไทย ฉบับตรวจทานโดยคน' : 'Human-proofread Thai Quran translation database',
+      url: GITHUB_DATA_URL,
+      creator: { '@id': orgId },
+      inLanguage: ['ar', 'th'],
+      isAccessibleForFree: true,
+    },
+  ],
+}
+---
+
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t.meta.title}</title>
+    <meta name="description" content={t.meta.description} />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="canonical" href={canonical} />
+    {LANGS.map((l) => <link rel="alternate" hreflang={l} href={`${SITE_URL}${langUrl(l)}`} />)}
+    <link rel="alternate" hreflang="x-default" href={`${SITE_URL}/`} />
+    <link rel="alternate" type="text/markdown" href={`/${lang}/index.md`} title="Markdown" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="quran.in.th" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={t.meta.title} />
+    <meta property="og:description" content={t.meta.description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={t.meta.ogImageAlt} />
+    <meta property="og:locale" content={t.meta.ogLocale} />
+    {otherLangs.map((l) => <meta property="og:locale:alternate" content={useT(l).meta.ogLocale} />)}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={t.meta.title} />
+    <meta name="twitter:description" content={t.meta.description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <meta name="theme-color" content="#84acdb" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <link rel="preload" href="/bismillah.svg" as="image" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anuphan:wght@200;300;400;500;600&family=Amiri:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

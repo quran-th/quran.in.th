@@ -1,0 +1,135 @@
+---
+import Icon from './Icon.astro'
+import { READER_URL, langUrl, useT, type Lang } from '../i18n'
+import { motes } from '../data/art'
+
+interface Props {
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const t = useT(lang)
+const other = t.switchLang.lang as Lang
+const startUrl = `${READER_URL}/1`
+const navLink = 'flex h-11 items-center'
+---
+
+<section class="relative h-[820px] overflow-hidden bg-[linear-gradient(180deg,#84acdb_0%,#a5c3e6_32%,#c9dbee_62%,#e6edf2_84%,#f5f4f0_100%)]">
+  <div class="absolute inset-0 bg-[radial-gradient(ellipse_60%_40%_at_50%_100%,rgba(255,216,178,.55),rgba(255,216,178,0)_70%)]"></div>
+  <div class="cloud" style="width:520px;height:260px;left:-120px;top:120px"></div>
+  <div class="cloud slow" style="width:380px;height:200px;left:120px;top:40px;opacity:.7"></div>
+  <div class="cloud slow" style="width:560px;height:280px;right:-160px;top:80px"></div>
+  <div class="cloud" style="width:420px;height:200px;right:160px;top:380px;opacity:.55"></div>
+  <div class="cloud" style="width:700px;height:260px;left:-200px;bottom:-60px;opacity:.85"></div>
+  <div class="cloud" style="width:760px;height:280px;right:-220px;bottom:-80px;opacity:.85"></div>
+
+  <svg width="1440" height="820" viewBox="0 0 1440 820" aria-hidden="true" class="pointer-events-none absolute top-0 left-1/2 -ml-[720px]">
+    <defs>
+      <linearGradient id="beamglow" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#ffffff" stop-opacity="0" />
+        <stop offset=".5" stop-color="#ffffff" stop-opacity=".55" />
+        <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+    <rect class="beamglow" x="610" y="0" width="220" height="640" fill="url(#beamglow)" />
+    <g stroke="#ffffff" stroke-linecap="round" class="smil-motion">
+      {motes.map(([x, y1, y2, w, dur, begin]) => (
+        <line x1={x} y1={y1} x2={x} y2={y2} stroke-width={w} opacity="0">
+          <animateTransform attributeName="transform" type="translate" values="0 0;0 -720" dur={`${dur}s`} begin={`${begin}s`} repeatCount="indefinite" />
+          <animate attributeName="opacity" values="0;1;.7;.3" keyTimes="0;.07;.7;1" dur={`${dur}s`} begin={`${begin}s`} repeatCount="indefinite" />
+        </line>
+      ))}
+    </g>
+    <g fill="none" stroke="#171a3a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+      <g class="bookhalf">
+        <path d="M720 644 C 704 628 672 622 636 628" />
+        <path d="M720 649 C 705 636 674 631 639 636" />
+        <path d="M636 628 L639 636" />
+      </g>
+      <g class="bookhalf">
+        <path d="M720 644 C 736 628 768 622 804 628" />
+        <path d="M720 649 C 735 636 766 631 801 636" />
+        <path d="M804 628 L801 636" />
+      </g>
+      <path class="bookhalf" d="M630 640 C 668 644 700 650 720 658 C 740 650 772 644 810 640" stroke-width="1.2" stroke-opacity=".7" />
+    </g>
+  </svg>
+
+  <header class="relative flex items-center justify-between px-4 pt-5 md:px-10 md:pt-10">
+    <a href={langUrl(lang)} aria-label={t.nav.home} class="flex items-center gap-2 text-lg md:absolute md:top-11 md:left-1/2 md:-translate-x-1/2 md:gap-2.5 md:text-[22px]">
+      <Icon name="star" size={26} class="size-5 md:size-[26px]" />
+      <span><span class="font-semibold">quran</span><span class="font-light">.in.th</span></span>
+    </a>
+    <nav aria-label={t.nav.aria} class="ml-auto hidden items-center gap-8 text-[15px] md:flex">
+      <a href="#hub" class={navLink}>{t.nav.learn}</a>
+      <a href="#contribute" class={navLink}>{t.nav.contribute}</a>
+      <a href={langUrl(other)} hreflang={other} lang={other} aria-label={t.switchLang.aria} class={navLink}>{t.switchLang.label}</a>
+      <a href={startUrl} class="flex h-11 items-center rounded-lg border border-ink px-5 text-sm">{t.nav.start}</a>
+    </nav>
+    <button
+      type="button"
+      id="menu-button"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      class="flex h-11 items-center gap-2.5 rounded-lg border border-ink bg-transparent px-4 text-[13px] text-ink md:hidden"
+    >
+      {t.nav.menu}
+      <svg width="14" height="4" viewBox="0 0 16 4" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.6" /><circle cx="8" cy="2" r="1.6" /><circle cx="14" cy="2" r="1.6" /></svg>
+    </button>
+    <nav
+      id="mobile-menu"
+      aria-label={t.nav.aria}
+      hidden
+      class="absolute top-[72px] right-4 left-4 z-20 flex-col rounded-2xl bg-white p-3 text-[15px] shadow-[0_12px_40px_rgba(23,26,58,.12)] [&:not([hidden])]:flex md:hidden"
+    >
+      <a href="#hub" class="flex h-12 items-center rounded-lg px-3">{t.nav.learn}</a>
+      <a href="#contribute" class="flex h-12 items-center rounded-lg px-3">{t.nav.contribute}</a>
+      <a href={langUrl(other)} hreflang={other} lang={other} aria-label={t.switchLang.aria} class="flex h-12 items-center rounded-lg px-3">{t.switchLang.label}</a>
+      <a href={startUrl} class="mt-1 flex h-12 items-center justify-center rounded-lg bg-ink text-sm text-white hover:text-white">{t.nav.start}</a>
+    </nav>
+  </header>
+
+  <div class="relative mt-24 flex flex-col items-center gap-3 px-6 text-center md:mt-[130px] md:gap-[18px]">
+    <img
+      src="/bismillah.svg"
+      alt="بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ"
+      lang="ar"
+      width="206"
+      height="48"
+      class="rise h-10 w-auto md:h-14"
+      fetchpriority="high"
+    />
+    <h1 class="rise d2 m-0 text-[clamp(60px,17vw,128px)] leading-[1.05] font-light tracking-[-0.02em]">{t.hero.title}</h1>
+    <p class="rise d3 mt-1 max-w-[460px] text-[17px] leading-[1.55] md:mt-2 md:text-[21px]">
+      {t.hero.subtitle[0]}<br />{t.hero.subtitle[1]}
+    </p>
+  </div>
+
+  <a href={startUrl} aria-label={t.hero.bookAria} class="absolute top-[600px] left-1/2 -ml-[110px] h-20 w-[220px] rounded-2xl hover:bg-white/25"></a>
+  <span class="absolute top-[722px] right-0 left-0 hidden text-center text-xs tracking-[.14em] text-[#4f5270] md:block">{t.hero.scroll}</span>
+
+  <a
+    href={startUrl}
+    class="absolute right-4 bottom-6 left-4 flex items-center gap-[18px] rounded-xl bg-white py-3.5 pr-[18px] pl-[22px] shadow-[0_4px_20px_rgba(23,26,58,.06)] md:right-8 md:bottom-8 md:left-auto"
+  >
+    <span class="flex flex-1 flex-col">
+      <span class="text-xs text-muted">{t.hero.pillLabel}</span>
+      <span class="text-[17px]">{t.hero.pillValue}</span>
+    </span>
+    <Icon name="arrow" size={18} />
+  </a>
+</section>
+
+<script is:inline>
+  {
+    const button = document.getElementById('menu-button')
+    const menu = document.getElementById('mobile-menu')
+    const setOpen = (open) => {
+      menu.hidden = !open
+      button.setAttribute('aria-expanded', String(open))
+    }
+    button.addEventListener('click', () => setOpen(menu.hidden))
+    menu.addEventListener('click', (e) => e.target.closest('a') && setOpen(false))
+    document.addEventListener('keydown', (e) => e.key === 'Escape' && setOpen(false))
+  }
+</script>

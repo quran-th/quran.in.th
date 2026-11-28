@@ -1,0 +1,69 @@
+---
+import { READER_URL, useT, type Lang } from '../i18n'
+
+interface Props {
+  lang: Lang
+}
+
+const t = useT(Astro.props.lang).modes
+const modes = [
+  { label: t.buttons.verse, href: `${READER_URL}/1` },
+  { label: t.buttons.mushaf, href: `${READER_URL}/page/1` },
+  { label: t.buttons.book, href: `${READER_URL}/page/1?mode=book` },
+]
+// Real captures of read.quran.in.th (phone for Ayah and Mushaf, landscape tablet for the book spread).
+const phone = 'block h-auto w-full rounded-[24px]'
+---
+
+<section class="relative flex flex-col items-center gap-14 overflow-hidden px-4 py-20 xl:block xl:h-[900px] xl:p-0">
+  <div class="spin absolute top-1/2 left-1/2 -mt-[480px] -ml-[480px] box-border size-[960px] rounded-full border-[1.5px] border-dashed border-ring"></div>
+  <div class="spinback absolute top-1/2 left-1/2 -mt-[230px] -ml-[230px] box-border size-[460px] rounded-full border-[1.5px] border-dashed border-ring"></div>
+  <div class="spin-slow absolute top-1/2 left-1/2 -mt-[180px] -ml-[180px] size-[360px] opacity-90" aria-hidden="true">
+    <svg width="360" height="360" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" fill="#ffffff" /><rect x="5" y="5" width="14" height="14" fill="#ffffff" transform="rotate(45 12 12)" /></svg>
+  </div>
+
+  <div class="relative flex flex-col items-center gap-7 text-center xl:z-10 xl:h-full xl:justify-center xl:px-6">
+    <h2 class="m-0 max-w-[640px] text-[26px] leading-[1.45] font-normal md:text-[34px]">
+      {t.lead}<br /><span class="text-faint">{t.sub}</span>
+    </h2>
+    <div class="flex flex-wrap justify-center gap-2">
+      {modes.map((m) => (
+        <a href={m.href} class="flex h-11 items-center rounded-lg border border-ink bg-sand px-5 text-sm">{m.label}</a>
+      ))}
+    </div>
+  </div>
+
+  <div class="relative flex flex-wrap items-start justify-center gap-x-10 gap-y-14 xl:contents">
+    <figure
+      class="bob m-0 flex w-[200px] flex-col items-center gap-3 xl:absolute xl:top-[50px] xl:left-1/2 xl:-ml-[580px]"
+      style="--r:-7deg"
+    >
+      <div class="w-full rounded-[30px] bg-white p-[7px] shadow-[0_20px_50px_rgba(23,26,58,.14)]">
+        <img src="/previews/verse.webp" alt={t.verseFigure} width="660" height="1429" loading="lazy" decoding="async" class={phone} />
+      </div>
+      <figcaption class="text-[13px]">{t.verseCaption}</figcaption>
+    </figure>
+
+    <figure
+      class="bob b2 m-0 flex w-[200px] flex-col items-center gap-3 xl:absolute xl:top-[330px] xl:left-1/2 xl:ml-[340px]"
+      style="--r:6deg"
+    >
+      <div class="w-full rounded-[30px] bg-white p-[7px] shadow-[0_24px_60px_rgba(23,26,58,.16)]">
+        <img src="/previews/mushaf.webp" alt={t.mushafFigure} width="660" height="1429" loading="lazy" decoding="async" class={phone} />
+      </div>
+      <figcaption class="text-[13px]">{t.mushafCaption}</figcaption>
+    </figure>
+
+    <figure
+      class="bob b3 m-0 flex w-[360px] max-w-full flex-col items-center gap-3 xl:absolute xl:top-[585px] xl:left-1/2 xl:-ml-[560px]"
+      style="--r:-3deg"
+    >
+      <div class="w-full rounded-[22px] bg-white p-[9px] shadow-[0_20px_50px_rgba(23,26,58,.14)]">
+        <img src="/previews/book.webp" alt={t.bookFigure} width="1080" height="750" loading="lazy" decoding="async" class="block h-auto w-full rounded-[14px]" />
+      </div>
+      <figcaption class="text-[13px]">{t.bookCaption}</figcaption>
+    </figure>
+  </div>
+</section>
+
+<div class="h-px bg-rule"></div>

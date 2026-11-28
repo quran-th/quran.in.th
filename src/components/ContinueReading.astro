@@ -1,0 +1,104 @@
+---
+import Icon from './Icon.astro'
+import { LISTEN_URL, READER_URL, useT, type Lang } from '../i18n'
+import { birds, trees, type TreeKind } from '../data/art'
+
+interface Props {
+  lang: Lang
+}
+
+const t = useT(Astro.props.lang).continue
+const path = 'M -60 300 C 120 310, 220 300, 300 270 S 560 130, 820 60 S 1120 40, 1300 70'
+const wingUp = 'M-9 -2 Q-4 -7 0 0 Q4 -7 9 -2 Q4 -3 0 2 Q-4 -3 -9 -2 Z'
+const wingDown = 'M-9 4 Q-4 -2 0 0 Q4 -2 9 4 Q4 1 0 2 Q-4 1 -9 4 Z'
+const stem: Record<TreeKind, string> = { round: 'M0 0 V-12', pine: 'M0 0 V-6', cypress: 'M0 0 V-8' }
+---
+
+<section class="mx-auto box-border max-w-[1240px] px-[5%] pt-20 pb-24 md:pt-[110px] md:pb-[120px]">
+  <h2 class="m-0 text-[clamp(36px,7vw,64px)] leading-[1.15] tracking-[-0.015em]">
+    <span class="font-light">{t.heading[0]}</span><br /><span class="font-medium">{t.heading[1]}</span>
+  </h2>
+
+  <div class="relative mt-10 flex flex-wrap items-center justify-between gap-10 md:mt-[60px] xl:min-h-[500px]">
+    <svg viewBox="0 0 1240 500" preserveAspectRatio="none" aria-hidden="true" class="pointer-events-none absolute inset-0 hidden size-full overflow-visible xl:block">
+      <path d={path} fill="none" stroke="#171a3a" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="4 6" />
+      <g fill="#171a3a" fill-opacity=".85" stroke="#171a3a" stroke-opacity=".85" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        {trees.map(([x, y, scale, kind, sprout]) => (
+          <g transform={`translate(${x} ${y}) scale(${scale})`}>
+            <g transform="scale(0)" class="smil-tree">
+              <path d={stem[kind]} />
+              {kind === 'round' && (
+                <>
+                  <circle cx="0" cy="-27" r="9" stroke="none" />
+                  <circle cx="-7" cy="-19" r="7.5" stroke="none" />
+                  <circle cx="7" cy="-19" r="7.5" stroke="none" />
+                </>
+              )}
+              {kind === 'pine' && (
+                <>
+                  <path d="M0 -24 L12 -6 H-12 Z" />
+                  <path d="M0 -38 L9 -18 H-9 Z" />
+                </>
+              )}
+              {kind === 'cypress' && <path d="M0 -46 C6 -38 8 -22 6 -10 H-6 C-8 -22 -6 -38 0 -46 Z" stroke="none" />}
+              <animateTransform
+                attributeName="transform"
+                type="scale"
+                dur="15s"
+                repeatCount="indefinite"
+                values="0;0;1;1;0"
+                keyTimes={`0;${sprout};${+(sprout + 0.03).toFixed(4)};0.97;1`}
+                calcMode="spline"
+                keySplines="0 0 1 1;.2 .8 .3 1;0 0 1 1;.6 0 .8 .4"
+              />
+            </g>
+          </g>
+        ))}
+      </g>
+      <g fill="#171a3a" fill-opacity=".85" class="smil-motion">
+        {birds.map(([x, y, flap, begin, appear]) => (
+          <g transform={`translate(${x} ${y})`}>
+            <g opacity="0">
+              <path d={wingUp}>
+                <animate attributeName="d" dur={`${flap}s`} begin={`${begin}s`} repeatCount="indefinite" values={`${wingUp};${wingDown};${wingUp}`} />
+              </path>
+              <animateTransform attributeName="transform" type="translate" dur="15s" repeatCount="indefinite" values="-20 14;-20 14;60 -6;60 -6" keyTimes={`0;${appear};0.97;1`} />
+              <animate attributeName="opacity" dur="15s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes={`0;${appear};${+(appear + 0.04).toFixed(4)};0.97;1`} />
+            </g>
+          </g>
+        ))}
+      </g>
+      <circle r="5" fill="#171a3a" class="smil-motion">
+        <animate attributeName="opacity" dur="15s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.03;0.64;0.72;1" />
+        <animateMotion dur="15s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.7333;1" path={path} />
+      </circle>
+    </svg>
+
+    <div class="relative hidden h-[440px] flex-[0_0_440px] xl:block" aria-hidden="true">
+      <div class="absolute top-[178px] left-[178px] flex size-[84px] items-center justify-center rounded-full bg-white shadow-[0_6px_20px_rgba(23,26,58,.06)]">
+        <Icon name="star" size={28} />
+      </div>
+      <svg width="70" height="40" viewBox="0 0 70 40" class="absolute top-[262px] left-[250px]"><path d="M2 2 L28 30 H68" fill="none" stroke="#171a3a" stroke-width="1" /></svg>
+      <span class="absolute top-[280px] left-[324px] text-sm">1:1</span>
+    </div>
+
+    <article class="relative box-border flex w-full flex-col gap-[18px] rounded-3xl bg-white p-6 sm:p-8 xl:w-auto xl:flex-[0_1_500px]">
+      <span class="flex items-center gap-2 self-end rounded-full border border-chip px-3 py-[5px] text-[13px] text-ink-mid">
+        <span class="size-2 rounded-full bg-ink"></span>
+        {t.badge}
+      </span>
+      <h3 class="mt-6 text-[28px] leading-[1.2] font-normal md:mt-10 md:text-4xl">{t.title}</h3>
+      <p class="m-0 text-[17px] leading-[1.65] text-ink-soft">{t.body}</p>
+      <div class="flex flex-wrap gap-2.5">
+        <a href={`${READER_URL}/1`} class="flex h-[46px] items-center gap-3 rounded-lg border border-ink px-[22px] text-sm tracking-[.04em]">
+          {t.read}
+          <Icon name="dots" />
+        </a>
+        <a href={LISTEN_URL} class="flex h-[46px] items-center gap-2.5 rounded-lg px-[18px] text-sm text-ink-mid">
+          <Icon name="play" />
+          {t.listen}
+        </a>
+      </div>
+    </article>
+  </div>
+</section>

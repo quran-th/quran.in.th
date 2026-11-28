@@ -1,0 +1,43 @@
+---
+import Icon from './Icon.astro'
+import { CONTRIBUTE_URL, FACEBOOK_URL, GITHUB_DATA_URL, GITHUB_ORG_URL, LISTEN_URL, useT, type Lang } from '../i18n'
+
+interface Props {
+  lang: Lang
+}
+
+const t = useT(Astro.props.lang).footer
+const columns = [
+  [
+    { label: t.listen, href: LISTEN_URL },
+    { label: t.learn, href: '#hub' },
+    { label: t.toc, href: '#toc' },
+  ],
+  [
+    { label: t.proofread, href: CONTRIBUTE_URL },
+    { label: t.sources, href: GITHUB_DATA_URL },
+    { label: t.about, href: '#contribute' },
+  ],
+]
+const social = 'flex size-11 items-center justify-center text-muted hover:text-ink'
+---
+
+<footer class="relative overflow-hidden border-t border-rule px-[5%] pt-16 pb-10 md:pt-20">
+  <div class="relative flex flex-wrap justify-between gap-12">
+    <div class="flex flex-col gap-[18px]">
+      <p class="m-0 max-w-[360px] text-[15px] leading-[1.7] text-ink-soft">{t.tagline}</p>
+      <div class="-ml-1.5 flex gap-2">
+        <a href={GITHUB_ORG_URL} target="_blank" rel="noopener" aria-label={t.githubAria} class={social}><Icon name="github" size={32} /></a>
+        <a href={FACEBOOK_URL} target="_blank" rel="noopener" aria-label={t.facebookAria} class={social}><Icon name="facebook" size={32} /></a>
+      </div>
+    </div>
+    <nav aria-label={t.navAria} class="flex flex-wrap gap-10 text-[15px]">
+      {columns.map((links) => (
+        <ul class="m-0 flex list-none flex-col gap-2.5 p-0">
+          {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        </ul>
+      ))}
+    </nav>
+  </div>
+  <div aria-hidden="true" class="mt-14 text-[clamp(64px,12.5vw,180px)] leading-[.9] font-extralight tracking-[-0.03em] whitespace-nowrap text-watermark md:mt-[60px]">quran.in.th</div>
+</footer>

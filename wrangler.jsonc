@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "quran-landing",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "routes": [{ "pattern": "quran.in.th", "custom_domain": true }],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/", "/th", "/th/", "/en", "/en/", "/api/*"]
+  },
+  "observability": {
+    "enabled": true
+  }
+}

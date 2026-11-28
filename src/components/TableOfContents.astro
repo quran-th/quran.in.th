@@ -1,0 +1,194 @@
+---
+import Icon from './Icon.astro'
+import { READER_URL, useT, type Lang } from '../i18n'
+import { MUSHAF_PAGES, juzStartPages, surahs } from '../data/surahs'
+
+interface Props {
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const t = useT(lang).toc
+const FIRST_BATCH = 12
+const pages = Array.from({ length: MUSHAF_PAGES }, (_, i) => i + 1)
+const tabs = [
+  { id: 'surah', label: t.tabs.surah },
+  { id: 'juz', label: t.tabs.juz },
+  { id: 'page', label: t.tabs.page },
+] as const
+const numberBadge = 'box-border flex size-10 shrink-0 items-center justify-center rounded-full border-[1.5px] border-dotted border-dot text-[13px] text-ink-mid'
+const outlineButton = 'flex h-[46px] w-max items-center gap-3 rounded-lg border border-ink bg-transparent px-[22px] text-sm text-ink'
+---
+
+<section id="toc" class="flex scroll-mt-6 flex-wrap border-t border-rule">
+  <div class="box-border flex flex-[1_1_360px] flex-col gap-7 px-[5%] pt-20 pb-6 lg:border-r lg:border-rule lg:pt-[110px] lg:pb-20">
+    <h2 class="m-0 text-[clamp(38px,6vw,52px)] leading-[1.15] font-light">{t.heading}</h2>
+    <p class="m-0 max-w-[340px] text-[17px] leading-[1.7] text-ink-soft">{t.body}</p>
+    <div role="tablist" aria-label={t.tabsAria} class="flex gap-1.5">
+      {tabs.map((tab, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`toc-tab-${tab.id}`}
+          aria-controls={`toc-panel-${tab.id}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+          data-tab={tab.id}
+          class="flex h-10 items-center rounded-lg border border-chip bg-transparent px-4 text-sm text-ink aria-selected:border-ink aria-selected:bg-ink aria-selected:text-white"
+        >
+          {tab.label}
+        </button>
+      ))}
+    </div>
+    <label class="flex max-w-[340px] items-center gap-2.5 border-b border-ink py-2.5 text-muted">
+      <Icon name="search" size={18} />
+      <span class="sr-only">{t.searchLabel}</span>
+      <input
+        id="toc-search"
+        type="search"
+        inputmode="search"
+        autocomplete="off"
+        placeholder={t.searchPlaceholder}
+        class="min-w-0 flex-1 border-0 bg-transparent text-base text-ink outline-none"
+      />
+    </label>
+  </div>
+
+  <div class="box-border min-w-0 flex-[999_1_640px] px-[5%] pt-6 pb-20 lg:pt-[90px]">
+    <div id="toc-panel-surah" role="tabpanel" aria-labelledby="toc-tab-surah" data-panel="surah">
+      <a id="toc-ayah" hidden href={READER_URL} class="mb-4 flex h-[46px] w-max max-w-full items-center gap-3 rounded-lg bg-ink px-[22px] text-sm text-white hover:text-white" data-label={t.goTo}></a>
+      <ul id="toc-surahs" class="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))] gap-x-12 p-0 [&.toc-collapsed_[data-extra]]:hidden">
+        {surahs.map((s) => {
+          const name = lang === 'th' ? s.nameTh : s.nameEn
+          return (
+            <li
+              data-n={s.number}
+              data-ayahs={s.ayahs}
+              data-name={name}
+              data-search={`${s.number} ${s.nameTh} ${s.nameEn} ${s.nameAr}`}
+              data-extra={s.number > FIRST_BATCH ? '' : undefined}
+            >
+              <a href={`${READER_URL}/${s.number}`} class="flex items-center gap-4 py-4 sm:gap-[18px]">
+                <span class={numberBadge}>{s.number}</span>
+                <span class="flex min-w-0 flex-1 flex-col">
+                  <span class="text-lg font-normal">{name}</span>
+                  <span class="text-[13px] text-muted">{s.revelation === 'makki' ? t.makki : t.madani} · {s.ayahs} {t.ayahs}</span>
+                </span>
+                <span class="font-arabic text-[22px] text-ink-soft" lang="ar" dir="rtl">{s.nameAr}</span>
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+      <p id="toc-empty" hidden class="py-4 text-muted">{t.empty}</p>
+      <button type="button" id="toc-more" hidden aria-controls="toc-surahs" aria-expanded="false" data-less={t.showLess} data-more={t.showAll} class={`mt-7 ${outlineButton}`}>
+        <span>{t.showAll}</span>
+        <Icon name="dots" />
+      </button>
+    </div>
+
+    <div id="toc-panel-juz" role="tabpanel" aria-labelledby="toc-tab-juz" data-panel="juz">
+      <ul class="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(220px,100%),1fr))] gap-x-12 p-0">
+        {juzStartPages.map((page, i) => (
+          <li data-n={i + 1}>
+            <a href={`${READER_URL}/page/${page}`} class="flex items-center gap-4 py-4">
+              <span class={numberBadge}>{i + 1}</span>
+              <span class="flex flex-col">
+                <span class="text-lg">{t.juz} {i + 1}</span>
+                <span class="text-[13px] text-muted">{t.juzStarts} {page}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div id="toc-panel-page" role="tabpanel" aria-labelledby="toc-tab-page" data-panel="page">
+      <ul class="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(52px,1fr))] gap-2 p-0 [&_a]:flex [&_a]:h-11 [&_a]:items-center [&_a]:justify-center [&_a]:rounded-lg [&_a]:text-sm [&_a]:text-ink-mid [&_a:hover]:bg-white">
+        {pages.map((n) => (
+          <li data-n={n}>
+            <a href={`${READER_URL}/page/${n}`} aria-label={`${t.page} ${n}`}>{n}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script is:inline define:vars={{ readerUrl: READER_URL }}>
+  {
+    const tabs = [...document.querySelectorAll('#toc [role="tab"]')]
+    const panels = [...document.querySelectorAll('#toc [role="tabpanel"]')]
+    const list = document.getElementById('toc-surahs')
+    const rows = [...list.children]
+    const more = document.getElementById('toc-more')
+    const empty = document.getElementById('toc-empty')
+    const ayahLink = document.getElementById('toc-ayah')
+    const input = document.getElementById('toc-search')
+    let active = 'surah'
+
+    // Thai names are spelled with and without hyphens/spaces, Arabic with or without harakat.
+    const normalize = (s) => s.toLowerCase().replace(/[ً-ٰٟـ]/g, '').replace(/[\s\-'ʿ’]/g, '')
+    rows.forEach((row) => (row.dataset.key = normalize(row.dataset.search)))
+
+    const select = (id) => {
+      active = id
+      tabs.forEach((tab) => {
+        const on = tab.dataset.tab === id
+        tab.setAttribute('aria-selected', String(on))
+        tab.tabIndex = on ? 0 : -1
+      })
+      panels.forEach((panel) => (panel.hidden = panel.dataset.panel !== id))
+      filter()
+    }
+
+    const filter = () => {
+      const q = input.value.trim()
+      if (active !== 'surah') {
+        const digits = q.replace(/\D/g, '')
+        const panel = document.getElementById(`toc-panel-${active}`)
+        panel.querySelectorAll('li').forEach((li) => (li.hidden = !!digits && !li.dataset.n.startsWith(digits)))
+        return
+      }
+      const ref = q.match(/^(\d{1,3})\s*[:.]\s*(\d{1,3})$/)
+      const key = normalize(q)
+      let shown = 0
+      rows.forEach((row) => {
+        const match = ref ? row.dataset.n === ref[1] : !key || row.dataset.key.includes(key)
+        row.hidden = !match
+        if (match) shown++
+      })
+      const target = ref && rows.find((row) => row.dataset.n === ref[1])
+      const ayah = ref ? Number(ref[2]) : 0
+      if (target && ayah >= 1 && ayah <= Number(target.dataset.ayahs)) {
+        ayahLink.href = `${readerUrl}/${ref[1]}/${ayah}`
+        ayahLink.textContent = `${ayahLink.dataset.label} ${target.dataset.name} ${ref[1]}:${ayah}`
+        ayahLink.hidden = false
+      } else {
+        ayahLink.hidden = true
+      }
+      list.classList.toggle('toc-collapsed', !q && more.getAttribute('aria-expanded') !== 'true')
+      more.hidden = !!q
+      empty.hidden = shown > 0
+    }
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(tab.dataset.tab))
+      tab.addEventListener('keydown', (e) => {
+        const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+        if (!step) return
+        const next = tabs[(i + step + tabs.length) % tabs.length]
+        next.focus()
+        select(next.dataset.tab)
+      })
+    })
+    more.addEventListener('click', () => {
+      const expanded = more.getAttribute('aria-expanded') !== 'true'
+      more.setAttribute('aria-expanded', String(expanded))
+      more.firstElementChild.textContent = expanded ? more.dataset.less : more.dataset.more
+      filter()
+    })
+    input.addEventListener('input', filter)
+    select('surah')
+  }
+</script>

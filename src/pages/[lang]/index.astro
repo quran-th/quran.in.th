@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro'
+import Hero from '../../components/Hero.astro'
+import ContinueReading from '../../components/ContinueReading.astro'
+import ReadingModes from '../../components/ReadingModes.astro'
+import KnowledgeHub from '../../components/KnowledgeHub.astro'
+import TableOfContents from '../../components/TableOfContents.astro'
+import Contribute from '../../components/Contribute.astro'
+import Footer from '../../components/Footer.astro'
+import { LANGS, type Lang } from '../../i18n'
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }))
+}
+
+const lang = Astro.params.lang as Lang
+---
+
+<Base lang={lang}>
+  <div class="overflow-hidden">
+    <Hero lang={lang} />
+    <main>
+      <ContinueReading lang={lang} />
+      <ReadingModes lang={lang} />
+      <KnowledgeHub lang={lang} />
+      <TableOfContents lang={lang} />
+      <Contribute lang={lang} />
+    </main>
+    <Footer lang={lang} />
+  </div>
+</Base>

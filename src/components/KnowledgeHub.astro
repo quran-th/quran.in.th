@@ -1,0 +1,50 @@
+---
+import Icon from './Icon.astro'
+import { LISTEN_URL, READER_URL, useT, type Lang } from '../i18n'
+
+interface Props {
+  lang: Lang
+}
+
+const t = useT(Astro.props.lang).hub
+// Only listening is live; the rest show the "soon" tag and are not links until they ship.
+const live: Record<string, string> = { '01': LISTEN_URL }
+const fade = [1, 1, 0.55, 0.3]
+const circle = 'relative mt-auto flex size-11 items-center justify-center rounded-full border border-muted'
+---
+
+<section id="hub" class="flex scroll-mt-6 flex-wrap items-start gap-10 py-20 pl-[5%] md:gap-[60px] md:py-[120px]">
+  <div class="flex flex-[0_0_340px] flex-col gap-[26px] pr-[5%] max-sm:flex-auto md:pr-0">
+    <h2 class="m-0 text-[clamp(38px,6vw,52px)] leading-[1.15] font-light tracking-[-0.01em]">{t.heading[0]}<br />{t.heading[1]}</h2>
+    <p class="m-0 text-[17px] leading-[1.7] text-ink-soft">{t.body}</p>
+    <a href={READER_URL} class="flex h-[46px] items-center gap-3 self-start rounded-lg border border-ink px-[22px] text-sm">
+      {t.all}
+      <Icon name="dots" />
+    </a>
+  </div>
+  <div class="no-scrollbar flex min-w-0 flex-[999_1_560px] snap-x gap-5 overflow-x-auto pr-[5%]">
+    {t.features.map((f, i) => {
+      const href = live[f.num]
+      return (
+        <article
+          class="card relative box-border flex h-[400px] w-[300px] shrink-0 snap-start flex-col gap-3.5 overflow-hidden rounded-[22px] bg-paper p-8 md:h-[440px] md:w-[380px]"
+          style={`opacity:${fade[i]}`}
+        >
+          <span class="absolute -top-3 right-[18px] text-[160px] leading-none font-extralight text-ghost md:text-[200px]" aria-hidden="true">{f.num}</span>
+          <svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true" class="absolute top-8 left-8"><path d="M1 13 L21 1" stroke="#171a3a" stroke-width="1.2" /></svg>
+          <div class="relative mt-32 flex min-h-10 flex-wrap items-center gap-3 md:mt-40">
+            <h3 class="m-0 text-[28px] leading-10 font-normal">{f.title}</h3>
+            {!href && <span class="rounded-full border border-dashed border-ink px-3 py-1 text-xs tracking-[.04em]">{t.soon}</span>}
+          </div>
+          <p class="relative m-0 text-[19px] leading-normal text-muted">{f.q}</p>
+          <span class="relative text-[13px] text-muted">{f.where}</span>
+          {href ? (
+            <a href={href} aria-label={f.aria} class={circle}><Icon name="plus" size={16} /></a>
+          ) : (
+            <span class={circle} aria-hidden="true"><Icon name="plus" size={16} /></span>
+          )}
+        </article>
+      )
+    })}
+  </div>
+</section>
