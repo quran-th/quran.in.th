@@ -3,7 +3,7 @@
 The home page of [quran.in.th](https://quran.in.th): a static Astro site in Thai and English, served by one Cloudflare Worker.
 
 - Reading lives at [read.quran.in.th](https://read.quran.in.th) (`quran-web`).
-- The audio player lives at [listen.quran.in.th](https://listen.quran.in.th) (`listen-quran`), which used to own quran.in.th.
+- Reading and listening (reciter selectable) both happen in the reader; listen links use `read.quran.in.th/1?play`. The old audio player (`listen-quran`) still answers at listen.quran.in.th but the home page no longer links to it.
 
 ## Develop
 

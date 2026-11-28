@@ -14,7 +14,7 @@ User-agent: Perplexity-User
 User-agent: DuckAssistBot
 Allow: /
 
-# Model training: not permitted without written permission (same policy as listen.quran.in.th)
+# Model training: not permitted without written permission (same policy across quran.in.th sites)
 User-agent: GPTBot
 User-agent: ClaudeBot
 User-agent: Google-Extended
