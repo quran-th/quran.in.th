@@ -17,46 +17,98 @@ const surahNames = JSON.stringify(surahs.map((s) => (lang === 'th' ? s.nameTh : 
 const navLink = 'flex h-11 items-center'
 ---
 
-<section class="relative h-[820px] overflow-hidden bg-[linear-gradient(180deg,#84acdb_0%,#a5c3e6_32%,#c9dbee_62%,#e6edf2_84%,#f5f4f0_100%)]">
-  <div class="absolute inset-0 bg-[radial-gradient(ellipse_60%_40%_at_50%_100%,rgba(255,216,178,.55),rgba(255,216,178,0)_70%)]"></div>
-  <div class="cloud" style="width:520px;height:260px;left:-120px;top:120px"></div>
-  <div class="cloud slow" style="width:380px;height:200px;left:120px;top:40px;opacity:.7"></div>
-  <div class="cloud slow" style="width:560px;height:280px;right:-160px;top:80px"></div>
-  <div class="cloud" style="width:420px;height:200px;right:160px;top:380px;opacity:.55"></div>
-  <div class="cloud" style="width:700px;height:260px;left:-200px;bottom:-60px;opacity:.85"></div>
-  <div class="cloud" style="width:760px;height:280px;right:-220px;bottom:-80px;opacity:.85"></div>
+<section class="sky-hero relative h-[820px] overflow-hidden" data-prayer="dhuhr">
+  <script is:inline>
+    {
+      // The sky follows the current prayer time in Bangkok. Times come from the sun's position
+      // (Fajr 18°, Isha 17° below the horizon, Asr at one shadow length, Shafi'i). Between sunrise
+      // and Dhuhr no prayer is due, so the dawn sky stays for an hour after sunrise, then the day sky.
+      // Runs before the hero paints so the right sky shows first.
+      const hero = document.currentScript.parentElement
+      const lat = 13.7563, lng = 100.5018, tz = 7
+      const rad = Math.PI / 180, deg = 180 / Math.PI
+      const sky = () => {
+        const now = new Date()
+        const jd = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) / 864e5 + 2440587.5 - lng / 360
+        const d = jd - 2451545
+        const g = (357.529 + 0.98560028 * d) * rad
+        const q = 280.459 + 0.98564736 * d
+        const l = (q + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * rad
+        const e = (23.439 - 0.00000036 * d) * rad
+        const ra = Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l)) * deg / 15
+        const decl = Math.asin(Math.sin(e) * Math.sin(l))
+        const eqt = q / 15 - (((ra % 24) + 24) % 24)
+        const noon = 12 + tz - lng / 15 - ((((eqt + 12) % 24) + 24) % 24 - 12)
+        const phi = lat * rad
+        const span = (alt) => Math.acos((Math.sin(alt * rad) - Math.sin(phi) * Math.sin(decl)) / (Math.cos(phi) * Math.cos(decl))) * deg / 15
+        const asrAlt = Math.atan(1 / (1 + Math.tan(Math.abs(phi - decl)))) * deg
+        const h = (((now.getUTCHours() + now.getUTCMinutes() / 60 + tz) % 24) + 24) % 24
+        if (h >= noon + span(-17) || h < noon - span(-18)) return 'isha'
+        if (h >= noon + span(-0.833)) return 'maghrib'
+        if (h >= noon + span(asrAlt)) return 'asr'
+        if (h < noon - span(-0.833) + 1) return 'fajr'
+        return 'dhuhr'
+      }
+      hero.dataset.prayer = sky()
+      setInterval(() => { hero.dataset.prayer = sky() }, 60000)
+    }
+  </script>
+  <div class="sky-gradient absolute inset-0"></div>
+  <div class="sky-glow absolute inset-0"></div>
+  <canvas class="sky-stars absolute inset-x-0 top-0 h-[70%] w-full" aria-hidden="true"></canvas>
+
+  <div aria-hidden="true">
+    <div class="sky-cloud cloud-oval" data-depth="10"></div>
+    <div class="sky-cloud cloud-arc" data-depth="15"></div>
+    <div class="sky-cloud cloud-tower" data-depth="-10"></div>
+    <div class="sky-cloud cloud-bank cloud-bank-mid" data-depth="5"></div>
+    <div class="sky-cloud cloud-bank cloud-bank-left" data-depth="-5"></div>
+    <div class="sky-cloud cloud-bank cloud-bank-right" data-depth="10"></div>
+  </div>
+  <div class="absolute inset-x-0 bottom-0 h-[18%] bg-linear-to-b from-transparent to-sand"></div>
 
   <svg width="1440" height="820" viewBox="0 0 1440 820" aria-hidden="true" class="pointer-events-none absolute top-0 left-1/2 -ml-[720px]">
     <defs>
       <linearGradient id="beamglow" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#ffffff" stop-opacity="0" />
-        <stop offset=".5" stop-color="#ffffff" stop-opacity=".55" />
-        <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+        <stop class="sky-beam-stop" offset="0" stop-opacity="0" />
+        <stop class="sky-beam-stop" offset=".5" stop-opacity="1" />
+        <stop class="sky-beam-stop" offset="1" stop-opacity="0" />
       </linearGradient>
+      <linearGradient id="beamfade" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity="0" />
+        <stop offset=".14" stop-color="#fff" />
+        <stop offset=".86" stop-color="#fff" />
+        <stop offset=".95" stop-color="#fff" stop-opacity=".35" />
+        <stop offset="1" stop-color="#fff" stop-opacity="0" />
+      </linearGradient>
+      <mask id="beammask" maskUnits="userSpaceOnUse" x="600" y="0" width="240" height="660">
+        <rect x="600" y="0" width="240" height="660" fill="url(#beamfade)" />
+      </mask>
+      <filter id="moteglow" x="-400%" y="-20%" width="900%" height="140%">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="1.8" result="blur" />
+        <feComponentTransfer in="blur" result="halo"><feFuncA type="linear" slope=".45" /></feComponentTransfer>
+        <feMerge><feMergeNode in="halo" /><feMergeNode in="SourceGraphic" /></feMerge>
+      </filter>
     </defs>
-    <rect class="beamglow" x="610" y="0" width="220" height="640" fill="url(#beamglow)" />
-    <g stroke="#ffffff" stroke-linecap="round" class="smil-motion">
-      {motes.map(([x, y1, y2, w, dur, begin]) => (
-        <line x1={x} y1={y1} x2={x} y2={y2} stroke-width={w} opacity="0">
+    <rect class="beamglow sky-beam" mask="url(#beammask)" x="610" y="0" width="220" height="660" fill="url(#beamglow)" />
+    <g class="smil-motion sky-motes" stroke-linecap="round" stroke-opacity=".9" filter="url(#moteglow)">
+      {motes.map(([x, y1, y2, , dur, begin]) => (
+        <line x1={x} y1={y1} x2={x} y2={y2} opacity="0">
           <animateTransform attributeName="transform" type="translate" values="0 0;0 -720" dur={`${dur}s`} begin={`${begin}s`} repeatCount="indefinite" />
           <animate attributeName="opacity" values="0;1;.7;.3" keyTimes="0;.07;.7;1" dur={`${dur}s`} begin={`${begin}s`} repeatCount="indefinite" />
         </line>
       ))}
     </g>
-    <g fill="none" stroke="#171a3a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-      <g class="bookhalf">
-        <path d="M720 644 C 704 628 672 622 636 628" />
-        <path d="M720 649 C 705 636 674 631 639 636" />
-        <path d="M636 628 L639 636" />
-      </g>
-      <g class="bookhalf">
-        <path d="M720 644 C 736 628 768 622 804 628" />
-        <path d="M720 649 C 735 636 766 631 801 636" />
-        <path d="M804 628 L801 636" />
-      </g>
-      <path class="bookhalf" d="M630 640 C 668 644 700 650 720 658 C 740 650 772 644 810 640" stroke-width="1.2" stroke-opacity=".7" />
-    </g>
   </svg>
+
+  <div class="pointer-events-none absolute top-0 left-1/2 -ml-[720px] h-[820px] w-[1440px]" aria-hidden="true">
+    <div class="sky-rehal-shadow"></div>
+    <div class="sky-rehal">
+      <img src="/hero/rehal.webp" alt="" width="700" height="394" decoding="async" />
+      <div class="sky-rehal-tint"></div>
+      <div class="sky-rehal-lift"></div>
+    </div>
+  </div>
 
   <header class="relative flex items-center justify-between px-4 pt-5 md:px-10 md:pt-10">
     <a href={langUrl(lang)} aria-label={t.nav.home} class="flex items-center gap-2 text-lg md:absolute md:top-11 md:left-1/2 md:-translate-x-1/2 md:gap-2.5 md:text-[22px]">
@@ -67,14 +119,14 @@ const navLink = 'flex h-11 items-center'
       <a href="#hub" class={navLink}>{t.nav.learn}</a>
       <a href="#contribute" class={navLink}>{t.nav.contribute}</a>
       <a href={langUrl(other)} hreflang={other} lang={other} aria-label={t.switchLang.aria} class={navLink}>{t.switchLang.label}</a>
-      <a href={startUrl} class="flex h-11 items-center rounded-lg border border-ink px-5 text-sm">{t.nav.start}</a>
+      <a href={startUrl} class="flex h-11 items-center rounded-lg border border-current px-5 text-sm">{t.nav.start}</a>
     </nav>
     <button
       type="button"
       id="menu-button"
       aria-expanded="false"
       aria-controls="mobile-menu"
-      class="flex h-11 items-center gap-2.5 rounded-lg border border-ink bg-transparent px-4 text-[13px] text-ink md:hidden"
+      class="flex h-11 items-center gap-2.5 rounded-lg border border-current bg-transparent px-4 text-[13px] md:hidden"
     >
       {t.nav.menu}
       <svg width="14" height="4" viewBox="0 0 16 4" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.6" /><circle cx="8" cy="2" r="1.6" /><circle cx="14" cy="2" r="1.6" /></svg>
@@ -83,7 +135,7 @@ const navLink = 'flex h-11 items-center'
       id="mobile-menu"
       aria-label={t.nav.aria}
       hidden
-      class="absolute top-[72px] right-4 left-4 z-20 flex-col rounded-2xl bg-white p-3 text-[15px] shadow-[0_12px_40px_rgba(23,26,58,.12)] [&:not([hidden])]:flex md:hidden"
+      class="absolute top-[72px] right-4 left-4 z-20 flex-col rounded-2xl bg-white p-3 text-[15px] text-ink shadow-[0_12px_40px_rgba(23,26,58,.12)] [&:not([hidden])]:flex md:hidden"
     >
       <a href="#hub" class="flex h-12 items-center rounded-lg px-3">{t.nav.learn}</a>
       <a href="#contribute" class="flex h-12 items-center rounded-lg px-3">{t.nav.contribute}</a>
@@ -93,22 +145,19 @@ const navLink = 'flex h-11 items-center'
   </header>
 
   <div class="relative mt-24 flex flex-col items-center gap-3 px-6 text-center md:mt-[130px] md:gap-[18px]">
-    <img
-      src="/bismillah.svg"
-      alt="بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ"
+    <span
+      role="img"
+      aria-label="بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ"
       lang="ar"
-      width="206"
-      height="48"
-      class="rise h-10 w-auto md:h-14"
-      fetchpriority="high"
-    />
-    <h1 class="rise d2 m-0 text-[clamp(60px,17vw,128px)] leading-[1.05] font-light tracking-[-0.02em]">{t.hero.title}</h1>
-    <p class="rise d3 mt-1 max-w-[460px] text-[17px] leading-[1.55] md:mt-2 md:text-[21px]">
+      class="sky-bismillah rise block h-10 w-[172px] bg-current md:h-14 md:w-[240px]"
+    ></span>
+    <h1 class="sky-title rise d2 m-0 text-[clamp(60px,17vw,128px)] leading-[1.05] font-light tracking-[-0.02em]">{t.hero.title}</h1>
+    <p class="sky-subtitle rise d3 mt-1 max-w-[460px] text-[17px] leading-[1.55] font-light md:mt-2 md:text-[21px]">
       {t.hero.subtitle[0]}<br />{t.hero.subtitle[1]}
     </p>
   </div>
 
-  <span class="absolute top-[722px] right-0 left-0 hidden text-center text-xs tracking-[.14em] text-[#4f5270] md:block">{t.hero.scroll}</span>
+  <span class="absolute top-[722px] right-0 left-0 hidden text-center text-xs tracking-[.14em] opacity-75 md:block">{t.hero.scroll}</span>
 
   <a
     href={startUrl}
@@ -118,7 +167,7 @@ const navLink = 'flex h-11 items-center'
     data-label={t.hero.resumeLabel}
     data-listen={t.hero.listenLabel}
     data-page={t.hero.pageLabel}
-    class="absolute right-4 bottom-6 left-4 flex items-center gap-[18px] rounded-xl bg-white py-3.5 pr-[18px] pl-[22px] shadow-[0_4px_20px_rgba(23,26,58,.06)] md:right-[max(40px,calc((100vw_-_1240px)/2))] md:bottom-8 md:left-auto"
+    class="absolute right-4 bottom-6 left-4 flex items-center gap-[18px] rounded-xl bg-white text-ink py-3.5 pr-[18px] pl-[22px] shadow-[0_4px_20px_rgba(23,26,58,.06)] md:right-[max(40px,calc((100vw_-_1240px)/2))] md:bottom-8 md:left-auto"
   >
     <span class="flex flex-1 flex-col">
       <span class="text-xs text-muted" data-pill-label>{t.hero.pillLabel}</span>
@@ -165,5 +214,54 @@ const navLink = 'flex h-11 items-center'
     button.addEventListener('click', () => setOpen(menu.hidden))
     menu.addEventListener('click', (e) => e.target.closest('a') && setOpen(false))
     document.addEventListener('keydown', (e) => e.key === 'Escape' && setOpen(false))
+  }
+</script>
+
+<script is:inline>
+  {
+    const hero = document.querySelector('.sky-hero')
+    // Stars, drawn once and shown through the sky's --stars-op (Fajr and Isha).
+    const canvas = hero.querySelector('.sky-stars')
+    const drawStars = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      canvas.width = canvas.clientWidth * dpr
+      canvas.height = canvas.clientHeight * dpr
+      const ctx = canvas.getContext('2d')
+      let seed = 11
+      const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+      for (let i = 0; i < 140; i++) {
+        const x = rand() * canvas.width, y = rand() * canvas.height, big = rand() > 0.93
+        ctx.globalAlpha = (1 - y / canvas.height) * (big ? 0.95 : 0.55 * rand() + 0.2)
+        ctx.fillStyle = '#ffffff'
+        ctx.beginPath()
+        ctx.arc(x, y, (big ? 1.3 : 0.7) * dpr, 0, 7)
+        ctx.fill()
+      }
+    }
+    drawStars()
+    window.addEventListener('resize', drawStars)
+
+    // Mouse depth: each cloud eases toward the pointer by its data-depth in px; negative depths move the other way.
+    if (matchMedia('(hover: hover)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const clouds = [...hero.querySelectorAll('[data-depth]')].map((el) => ({ el, depth: +el.dataset.depth, x: 0, y: 0 }))
+      let tx = 0, ty = 0, frame = 0
+      const step = () => {
+        let moving = false
+        for (const c of clouds) {
+          const gx = tx * c.depth, gy = ty * c.depth
+          c.x += (gx - c.x) * 0.04
+          c.y += (gy - c.y) * 0.04
+          if (Math.abs(gx - c.x) > 0.05 || Math.abs(gy - c.y) > 0.05) moving = true
+          c.el.style.translate = `${c.x.toFixed(2)}px ${c.y.toFixed(2)}px`
+        }
+        frame = moving ? requestAnimationFrame(step) : 0
+      }
+      hero.addEventListener('mousemove', (e) => {
+        const box = hero.getBoundingClientRect()
+        tx = ((e.clientX - box.left - box.width / 2) / (box.width / 2)) * 1.6
+        ty = ((e.clientY - box.top - box.height / 2) / (box.height / 2)) * 1.6
+        if (!frame) frame = requestAnimationFrame(step)
+      })
+    }
   }
 </script>
