@@ -15,7 +15,7 @@ const PHRASES = [
   'การอ่าน', 'ทั่วไป', 'เริ่มต้น', 'ตั้งแต่', 'ที่ต้องการ', 'ด้านล่าง', 'หน้าเดียว',
   'สลับไปมา', 'ที่มา', 'ประทานลงมา', 'เหตุการณ์', 'กลับมาอ่าน', 'ใกล้ตัว', 'ส่วนตัว',
   'ต้อนรับ', 'ถูกต้อง', 'ทุกบรรทัด', 'บรรทัด', 'ติดตาม', 'โครงการ', 'ทุกคน', 'ถนัด',
-  'จดไว้', 'การประมวลผล', 'ทุกการแก้ไข', 'ทุกอายะห์', 'ไปด้วยกัน', 'ไปกับเรา', 'ทุกอย่าง',
+  'จดไว้', 'การประมวลผล', 'ทุกการแก้ไข', 'ทุกอายะห์', 'รายชื่อ', 'ซูเราะห์ไหน', 'กำกับ', 'ไปด้วยกัน', 'ไปกับเรา', 'ทุกอย่าง',
 ]
 // Hyphenated transliterations (อัล-ฟาติฮะฮ์) count as one phrase too.
 const pattern = new RegExp(
@@ -35,7 +35,9 @@ function keepThaiPhrases(html: string): string {
         return part
       }
       if (skipping > 0 || !/[฀-๿]/.test(part)) return part
-      return part.replace(pattern, (w) => `<span class="th-keep">${w}</span>`)
+      const kept = part.replace(pattern, (w) => `<span class="th-keep">${w}</span>`)
+      // One wrapper per text run, so a flex parent sees one item instead of spacing each phrase by its gap.
+      return kept === part ? part : `<span>${kept}</span>`
     })
     .join('')
 }
