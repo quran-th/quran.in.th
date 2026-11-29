@@ -7,7 +7,7 @@ export default {
       'Read the Quran with Thai translation: all 114 Surahs, Ayah by Ayah or as the 604-page Mushaf. Listen to recitation with Thai meaning. Human-proofread against the printed edition, free and open data.',
     ogLocale: 'en_US',
     ogImageAlt: 'quran.in.th — read, listen and study the Quran with Thai meanings',
-    orgName: 'Open Thai Quran Project',
+    orgName: 'Thai Open Quran Project',
     surahListName: 'The 114 Surahs of the Quran',
     quranName: 'The Holy Quran',
   },
@@ -106,7 +106,8 @@ export default {
     },
   },
   footer: {
-    tagline: 'An open Thai Quran translation project',
+    tagline: 'Thai Open Quran Project',
+    taglineAlt: 'โครงการเพื่อการพัฒนาฐานข้อมูลอัลกุรอานภาษาไทย',
     githubAria: "The project's GitHub (opens in a new tab)",
     facebookAria: "The project's Facebook page (opens in a new tab)",
     navAria: 'Footer links',

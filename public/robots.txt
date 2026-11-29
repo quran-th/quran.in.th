@@ -1,4 +1,4 @@
-# quran.in.th — Open Thai Quran Project
+# quran.in.th — Thai Open Quran Project
 # Search engines and AI answer/search agents are welcome. See /llms.txt for attribution terms.
 
 User-agent: *
