@@ -21,7 +21,7 @@ npm run check     # astro check + worker type-check
 npm run deploy    # build and deploy to Cloudflare
 ```
 
-Pushing to `main` deploys automatically (`.github/workflows/deploy.yml`: type check, build, `wrangler deploy`), using the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets. `npm run deploy` still works for a manual deploy.
+Pushing to `main` deploys automatically through Cloudflare's GitHub integration (Workers Builds). `npm run deploy` still works for a manual deploy.
 
 ## How it is served
 
