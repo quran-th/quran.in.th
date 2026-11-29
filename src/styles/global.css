@@ -28,6 +28,9 @@
 @layer base {
   /* Loose snapping: each section settles at the top when a scroll ends near it, long ones scroll freely. */
   html { scroll-snap-type: y proximity; }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
   body {
     @apply bg-sand font-sans text-ink;
     -webkit-font-smoothing: antialiased;
@@ -75,6 +78,26 @@
 .rise { animation: rise 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 .rise.d2 { animation-delay: 0.25s; }
 .rise.d3 { animation-delay: 0.5s; }
+/* Featured ayah: cards cross-fade; the hizb stars drift with --p, the section's scroll position (-1 to 1),
+   and turn by --turn each time a new ayah is shown. */
+.ayah-card { opacity: 0; transform: translateY(12px); transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.ayah-card.in { opacity: 1; transform: none; }
+.ayah-star {
+  transform: translateY(calc(var(--p, 0) * var(--dy))) rotate(calc(var(--r) + var(--p, 0) * var(--dr)));
+  rotate: var(--turn, 0deg);
+  transition: rotate 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: transform;
+}
+/* The quote marks around the meaning part slightly as the section scrolls past. */
+.ayah-quote { translate: 0 calc(var(--p, 0) * var(--q) * 18px); opacity: 0.85; }
+@media (prefers-reduced-motion: reduce) {
+  .ayah-star { transform: rotate(var(--r)); transition: none; }
+  .ayah-quote { translate: none; }
+  .ayah-star svg { animation: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ayah-card { transition: none; transform: none; }
+}
 .beamglow {
   transform-box: view-box;
   transform-origin: 720px 320px;

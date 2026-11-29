@@ -1,7 +1,8 @@
 ---
 import Icon from './Icon.astro'
 import { READER_URL, useT, type Lang } from '../i18n'
-import { MUSHAF_PAGES, juzStartPages, surahs } from '../data/surahs'
+import { surahs } from '../data/surahs'
+import featured from '../data/featured.json'
 
 interface Props {
   lang: Lang
@@ -9,186 +10,229 @@ interface Props {
 
 const { lang } = Astro.props
 const t = useT(lang).toc
-const FIRST_BATCH = 12
-const pages = Array.from({ length: MUSHAF_PAGES }, (_, i) => i + 1)
-const tabs = [
-  { id: 'surah', label: t.tabs.surah },
-  { id: 'juz', label: t.tabs.juz },
-  { id: 'page', label: t.tabs.page },
-] as const
-const numberBadge = 'box-border flex size-10 shrink-0 items-center justify-center rounded-full border-[1.5px] border-dotted border-dot text-[13px] text-ink-mid'
-const outlineButton = 'flex h-[46px] w-max items-center gap-3 rounded-lg border border-ink bg-transparent px-[22px] text-sm text-ink'
+
+// Featured ayahs come from a reviewed snapshot (scripts/snapshot-featured.mjs), not the live API,
+// because the live translation is still being proofread.
+// Footnote markers (*n*) restart at 1 in every ayah; a card numbers them straight through.
+const cards = featured.map(({ ref, ayahs }) => {
+  const [surah, from] = ref.split(/[:-]/).map(Number)
+  const to = ayahs[ayahs.length - 1].n
+  const info = surahs.find((s) => s.number === surah)!
+  const notes: string[] = []
+  const lines = ayahs.map((a) => {
+    // A quote opening in an earlier ayah (or closing in a later one) would dangle here.
+    const text = (a.text.match(/“/g) ?? []).length === (a.text.match(/”/g) ?? []).length ? a.text : a.text.replace(/[“”]/g, '')
+    const parts = text.split(/\(\*(\d+)\*\)/).flatMap((part, i): (string | number)[] => {
+      if (i % 2 === 0) return part ? [part] : []
+      const note = a.notes.find((x) => x.n === Number(part))
+      if (!note) return []
+      notes.push(note.text)
+      return [notes.length]
+    })
+    return { n: a.n, parts }
+  })
+  return {
+    surah,
+    from,
+    name: lang === 'th' ? info.nameTh : info.nameEn,
+    // Only Thai meanings exist, so the English page shows the name alone.
+    // Skipped where the meaning only repeats the name (ยาซีน).
+    // Brackets inside a meaning are dropped, since the meaning itself is shown in brackets.
+    meaning: lang === 'th' && info.meaningTh !== info.nameTh ? info.meaningTh.replace(/[()]/g, '').replace(/\s+/g, ' ').trim() : null,
+    range: from === to ? `${surah}:${from}` : `${surah}:${from}–${to}`,
+    lines,
+    notes,
+  }
+})
+
+// Hizb stars (۞), the Mushaf's own ornament, drifting behind the ayah at different depths:
+// position and size, solid or dotted outline, base turn, how far each moves over the scroll, and its idle spin.
+const stars = [
+  { cls: 'left-[7%] top-[9%] w-[min(17vw,230px)]', line: false, r: 10, dy: -150, dr: 30, spin: 140 },
+  { cls: 'left-[15%] top-[56%] w-[min(9vw,120px)]', line: true, r: 0, dy: 110, dr: -40, spin: 90 },
+  { cls: 'right-[9%] bottom-[12%] w-[min(24vw,330px)]', line: false, r: 22, dy: -120, dr: -24, spin: 180 },
+  { cls: 'right-[20%] top-[10%] w-[min(7vw,96px)]', line: true, r: 15, dy: 80, dr: 50, spin: 70 },
+  { cls: 'left-[40%] bottom-[-3%] w-[min(10vw,140px)]', line: false, r: 30, dy: 170, dr: 36, spin: 110 },
+  { cls: 'right-[34%] top-[64%] w-[min(4vw,56px)]', line: true, r: 5, dy: -60, dr: -60, spin: 60 },
+]
 ---
 
-<section id="toc" class="snap-start flex scroll-mt-6 flex-wrap border-t border-rule">
-  <div class="box-border flex flex-[1_1_360px] flex-col gap-7 pr-[5%] pl-[max(5%,calc((100vw_-_1240px)/2))] pt-20 pb-6 lg:border-r lg:border-rule lg:pt-[110px] lg:pb-20">
-    <h2 class="m-0 text-[clamp(38px,6vw,52px)] leading-[1.15] font-light">{t.heading}</h2>
-    <p class="m-0 max-w-[340px] text-[17px] leading-[1.7] text-ink-soft">{t.body}</p>
-    <div role="tablist" aria-label={t.tabsAria} class="flex gap-1.5">
-      {tabs.map((tab, i) => (
-        <button
-          type="button"
-          role="tab"
-          id={`toc-tab-${tab.id}`}
-          aria-controls={`toc-panel-${tab.id}`}
-          aria-selected={i === 0 ? 'true' : 'false'}
-          tabindex={i === 0 ? 0 : -1}
-          data-tab={tab.id}
-          class="flex h-10 items-center rounded-lg border border-chip bg-transparent px-4 text-sm text-ink aria-selected:border-ink aria-selected:bg-ink aria-selected:text-white"
-        >
-          {tab.label}
-        </button>
-      ))}
-    </div>
-    <label class="flex max-w-[340px] items-center gap-2.5 border-b border-ink py-2.5 text-muted">
-      <Icon name="search" size={18} />
-      <span class="sr-only">{t.searchLabel}</span>
-      <input
-        id="toc-search"
-        type="search"
-        inputmode="search"
-        autocomplete="off"
-        placeholder={t.searchPlaceholder}
-        class="min-w-0 flex-1 border-0 bg-transparent text-base text-ink outline-none"
-      />
-    </label>
+<section
+  id="toc"
+  class="relative flex min-h-svh snap-start scroll-mt-6 items-center justify-center overflow-hidden border-t border-rule py-24"
+  data-ayahs
+>
+  <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+    <div class="spin-slow absolute top-1/2 left-1/2 -mt-[min(46vw,400px)] -ml-[min(46vw,400px)] box-border size-[min(92vw,800px)] rounded-full border-[1.5px] border-dotted border-dot opacity-70"></div>
+    <div class="spinback absolute top-1/2 left-1/2 -mt-[min(24vw,210px)] -ml-[min(24vw,210px)] box-border size-[min(48vw,420px)] rounded-full border-[1.5px] border-dotted border-dot opacity-70"></div>
+    {stars.map((s) => (
+      <span class={`ayah-star absolute aspect-square ${s.cls}`} style={`--r:${s.r}deg;--dy:${s.dy}px;--dr:${s.dr}deg`}>
+        <svg viewBox="0 0 100 100" class="size-full overflow-visible" style={`animation:spin ${s.spin}s linear infinite`}>
+          <g class={s.line ? 'fill-none stroke-dot' : 'fill-white'} stroke-width={s.line ? 1.2 : 0} stroke-dasharray={s.line ? '1 3' : undefined} stroke-linecap="round" vector-effect="non-scaling-stroke">
+            <rect x="17" y="17" width="66" height="66" vector-effect="non-scaling-stroke" />
+            <rect x="17" y="17" width="66" height="66" transform="rotate(45 50 50)" vector-effect="non-scaling-stroke" />
+          </g>
+        </svg>
+      </span>
+    ))}
   </div>
 
-  <div class="box-border min-w-0 flex-[999_1_640px] pr-[max(5%,calc((100vw_-_1240px)/2))] pl-[5%] pt-6 pb-20 lg:pt-[90px]">
-    <div id="toc-panel-surah" role="tabpanel" aria-labelledby="toc-tab-surah" data-panel="surah">
-      <a id="toc-ayah" hidden href={READER_URL} class="mb-4 flex h-[46px] w-max max-w-full items-center gap-3 rounded-lg bg-ink px-[22px] text-sm text-white hover:text-white" data-label={t.goTo}></a>
-      <ul id="toc-surahs" class="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))] gap-x-12 p-0 [&.toc-collapsed_[data-extra]]:hidden">
-        {surahs.map((s) => {
-          const name = lang === 'th' ? s.nameTh : s.nameEn
-          return (
-            <li
-              data-n={s.number}
-              data-ayahs={s.ayahs}
-              data-name={name}
-              data-search={`${s.number} ${s.nameTh} ${s.nameEn} ${s.nameAr}`}
-              data-extra={s.number > FIRST_BATCH ? '' : undefined}
-            >
-              <a href={`${READER_URL}/${s.number}`} class="flex items-center gap-4 py-4 sm:gap-[18px]">
-                <span class={numberBadge}>{s.number}</span>
-                <span class="flex min-w-0 flex-1 flex-col">
-                  <span class="text-lg font-normal">{name}</span>
-                  <span class="text-[13px] text-muted">{s.revelation === 'makki' ? t.makki : t.madani} · {s.ayahs} {t.ayahs}</span>
-                </span>
-                <span class="font-arabic text-[22px] text-ink-soft" lang="ar" dir="rtl">{s.nameAr}</span>
-              </a>
-            </li>
-          )
-        })}
-      </ul>
-      <p id="toc-empty" hidden class="py-4 text-muted">{t.empty}</p>
-      <button type="button" id="toc-more" hidden aria-controls="toc-surahs" aria-expanded="false" data-less={t.showLess} data-more={t.showAll} class={`mt-7 ${outlineButton}`}>
-        <span>{t.showAll}</span>
-        <Icon name="dots" />
-      </button>
-    </div>
+  <div class="relative mx-auto box-border flex w-full max-w-[820px] flex-col items-center px-[5%] text-center">
+    <p class="m-0 text-xs tracking-[.14em] text-muted">{t.eyebrow}</p>
 
-    <div id="toc-panel-juz" role="tabpanel" aria-labelledby="toc-tab-juz" data-panel="juz">
-      <ul class="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(220px,100%),1fr))] gap-x-12 p-0">
-        {juzStartPages.map((page, i) => (
-          <li data-n={i + 1}>
-            <a href={`${READER_URL}/page/${page}`} class="flex items-center gap-4 py-4">
-              <span class={numberBadge}>{i + 1}</span>
-              <span class="flex flex-col">
-                <span class="text-lg">{t.juz} {i + 1}</span>
-                <span class="text-[13px] text-muted">{t.juzStarts} {page}</span>
-              </span>
+    <div class="mt-16 grid w-full">
+      {cards.map((c, i) => (
+        <figure
+          class={`ayah-card col-start-1 row-start-1 m-0 flex flex-col items-center gap-6 ${i === 0 ? 'in' : ''}`}
+          hidden={i !== 0}
+        >
+          <figcaption class="flex w-full flex-col items-center gap-5">
+            <div class="relative max-w-[640px] px-2">
+              <svg class="ayah-quote pointer-events-none absolute -top-9 left-0 w-10 fill-gold-line md:-top-12 md:-left-20 md:w-20" viewBox="0 0 48 36" aria-hidden="true" style="--q:-1"><path d="M0 36V22C0 10 6 2 18 0l2 4C13 7 10 12 10 18h10v18H0Zm28 0V22c0-12 6-20 18-22l2 4c-7 3-10 8-10 14h10v18H28Z" /></svg>
+              <svg class="ayah-quote pointer-events-none absolute right-0 -bottom-8 w-10 rotate-180 fill-gold-line md:-right-20 md:-bottom-10 md:w-20" viewBox="0 0 48 36" aria-hidden="true" style="--q:1"><path d="M0 36V22C0 10 6 2 18 0l2 4C13 7 10 12 10 18h10v18H0Zm28 0V22c0-12 6-20 18-22l2 4c-7 3-10 8-10 14h10v18H28Z" /></svg>
+              <p class="ayah-meaning relative m-0 text-[17px] leading-[1.8] text-ink-soft md:text-lg" lang="th">
+                {c.lines.map((line, j) => (
+                  <>
+                    {c.lines.length > 1 && <span class="text-faint">{line.n}. </span>}
+                    {line.parts.map((part) =>
+                      typeof part === 'number' ? (
+                        <sup class="ml-0.5 text-[11px]">
+                          <button type="button" class="cursor-pointer rounded-sm px-0.5 text-gold outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-ink/25" aria-label={`${t.notes} ${part}`} data-note={part}>{part}</button>
+                        </sup>
+                      ) : part,
+                    )}
+                    {j < c.lines.length - 1 && ' '}
+                  </>
+                ))}
+              </p>
+            </div>
+            <a href={`${READER_URL}/${c.surah}/${c.from}`} class="flex items-center gap-2 text-sm">
+              <span>{t.surah} {c.name}{c.meaning && ` (${c.meaning})`} · {c.range}</span>
+              <Icon name="arrow" size={16} />
             </a>
-          </li>
-        ))}
-      </ul>
+            <p class="-mt-4 mb-0 text-xs text-faint">{t.source}</p>
+            {c.notes.length > 0 && (
+              <details class="max-w-[640px] text-left text-sm leading-[1.7] text-muted" data-notes>
+                <summary class="mx-auto w-max cursor-pointer list-none text-xs tracking-[.14em] text-faint hover:text-ink">{t.notes} ({c.notes.length})</summary>
+                <ol class="mt-3 mb-0 list-decimal pl-6 marker:text-gold" lang="th">
+                  {c.notes.map((note) => <li class="mb-1 rounded px-1.5 py-0.5">{note}</li>)}
+                </ol>
+              </details>
+            )}
+          </figcaption>
+        </figure>
+      ))}
     </div>
 
-    <div id="toc-panel-page" role="tabpanel" aria-labelledby="toc-tab-page" data-panel="page">
-      <ul class="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(52px,1fr))] gap-2 p-0 [&_a]:flex [&_a]:h-11 [&_a]:items-center [&_a]:justify-center [&_a]:rounded-lg [&_a]:text-sm [&_a]:text-ink-mid [&_a:hover]:bg-white">
-        {pages.map((n) => (
-          <li data-n={n}>
-            <a href={`${READER_URL}/page/${n}`} aria-label={`${t.page} ${n}`}>{n}</a>
-          </li>
-        ))}
-      </ul>
+    {cards.length > 1 && <button type="button" class="mt-8 flex h-10 items-center gap-2 rounded-full bg-white/70 px-5 text-sm text-ink shadow-[0_4px_20px_rgba(23,26,58,.06)] outline-none hover:bg-white focus-visible:ring-2 focus-visible:ring-ink/25" data-shuffle>
+      <span aria-hidden="true">↻</span>
+      {t.shuffle}
+    </button>}
+
+    <div class="mt-16 flex flex-col items-center gap-4">
+      <p class="m-0 max-w-[460px] text-[17px] leading-[1.7] font-light text-ink-soft">{t.invite}</p>
+      <a href={`${READER_URL}/`} class="flex h-[46px] w-max items-center gap-3 rounded-lg bg-ink px-[22px] text-sm text-white hover:text-white">
+        <span>{t.cta}</span>
+        <Icon name="arrow" size={18} />
+      </a>
     </div>
   </div>
 </section>
 
-<script is:inline define:vars={{ readerUrl: READER_URL }}>
+<script is:inline>
   {
-    const tabs = [...document.querySelectorAll('#toc [role="tab"]')]
-    const panels = [...document.querySelectorAll('#toc [role="tabpanel"]')]
-    const list = document.getElementById('toc-surahs')
-    const rows = [...list.children]
-    const more = document.getElementById('toc-more')
-    const empty = document.getElementById('toc-empty')
-    const ayahLink = document.getElementById('toc-ayah')
-    const input = document.getElementById('toc-search')
-    let active = 'surah'
+    const section = document.querySelector('[data-ayahs]')
+    const cards = [...section.querySelectorAll('.ayah-card')]
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+    let current = 0
 
-    // Thai names are spelled with and without hyphens/spaces, Arabic with or without harakat.
-    const normalize = (s) => s.toLowerCase().replace(/[ً-ٰٟـ]/g, '').replace(/[\s\-'ʿ’]/g, '')
-    rows.forEach((row) => (row.dataset.key = normalize(row.dataset.search)))
-
-    const select = (id) => {
-      active = id
-      tabs.forEach((tab) => {
-        const on = tab.dataset.tab === id
-        tab.setAttribute('aria-selected', String(on))
-        tab.tabIndex = on ? 0 : -1
-      })
-      panels.forEach((panel) => (panel.hidden = panel.dataset.panel !== id))
-      filter()
+    // Any change to the section's height can make the page's scroll snap jump elsewhere (Safari), so
+    // height changes run with snapping off and the scroll position held until layout settles.
+    const root = document.documentElement
+    const settle = (y) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (scrollY !== y) scrollTo({ top: y, behavior: 'instant' })
+        root.style.scrollSnapType = ''
+      }))
+    const holdScroll = (change) => {
+      const y = scrollY
+      root.style.scrollSnapType = 'none'
+      change()
+      scrollTo({ top: y, behavior: 'instant' })
+      settle(y)
     }
 
-    const filter = () => {
-      const q = input.value.trim()
-      if (active !== 'surah') {
-        const digits = q.replace(/\D/g, '')
-        const panel = document.getElementById(`toc-panel-${active}`)
-        panel.querySelectorAll('li').forEach((li) => (li.hidden = !!digits && !li.dataset.n.startsWith(digits)))
-        return
-      }
-      const ref = q.match(/^(\d{1,3})\s*[:.]\s*(\d{1,3})$/)
-      const key = normalize(q)
-      let shown = 0
-      rows.forEach((row) => {
-        const match = ref ? row.dataset.n === ref[1] : !key || row.dataset.key.includes(key)
-        row.hidden = !match
-        if (match) shown++
+    const show = async (next) => {
+      const from = cards[current], to = cards[next]
+      if (from === to) return
+      current = next
+      from.classList.remove('in')
+      if (!reduce.matches) await new Promise((r) => setTimeout(r, 300))
+      holdScroll(() => {
+        from.hidden = true
+        to.hidden = false
       })
-      const target = ref && rows.find((row) => row.dataset.n === ref[1])
-      const ayah = ref ? Number(ref[2]) : 0
-      if (target && ayah >= 1 && ayah <= Number(target.dataset.ayahs)) {
-        ayahLink.href = `${readerUrl}/${ref[1]}/${ayah}`
-        ayahLink.textContent = `${ayahLink.dataset.label} ${target.dataset.name} ${ref[1]}:${ayah}`
-        ayahLink.hidden = false
-      } else {
-        ayahLink.hidden = true
-      }
-      list.classList.toggle('toc-collapsed', !q && more.getAttribute('aria-expanded') !== 'true')
-      more.hidden = !!q
-      empty.hidden = shown > 0
+      requestAnimationFrame(() => to.classList.add('in'))
+    }
+    const pick = () => {
+      const next = Math.floor(Math.random() * (cards.length - 1))
+      return next >= current ? next + 1 : next
     }
 
-    tabs.forEach((tab, i) => {
-      tab.addEventListener('click', () => select(tab.dataset.tab))
-      tab.addEventListener('keydown', (e) => {
-        const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
-        if (!step) return
-        const next = tabs[(i + step + tabs.length) % tabs.length]
-        next.focus()
-        select(next.dataset.tab)
-      })
+    // Each visit opens on a random ayah; the first one is in the HTML for visitors without JavaScript.
+    const first = Math.floor(Math.random() * cards.length)
+    cards[0].hidden = first !== 0
+    cards[0].classList.toggle('in', first === 0)
+    cards[first].hidden = false
+    cards[first].classList.add('in')
+    current = first
+    // A summary click toggles the footnotes after this handler runs, so hold across the toggle event.
+    const holdToggle = (details) => {
+      const y = scrollY
+      root.style.scrollSnapType = 'none'
+      details.addEventListener('toggle', () => {
+        scrollTo({ top: y, behavior: 'instant' })
+        settle(y)
+      }, { once: true })
+    }
+    section.querySelectorAll('[data-notes] summary').forEach((summary) => {
+      summary.addEventListener('click', () => holdToggle(summary.parentElement))
     })
-    more.addEventListener('click', () => {
-      const expanded = more.getAttribute('aria-expanded') !== 'true'
-      more.setAttribute('aria-expanded', String(expanded))
-      more.firstElementChild.textContent = expanded ? more.dataset.less : more.dataset.more
-      filter()
+
+    // A footnote number in the text opens the footnotes and points at its note.
+    section.addEventListener('click', (e) => {
+      const marker = e.target.closest('[data-note]')
+      if (marker) openNote(marker.closest('.ayah-card'), Number(marker.dataset.note))
     })
-    input.addEventListener('input', filter)
-    select('surah')
+    const openNote = (card, n) => {
+      const details = card.querySelector('[data-notes]')
+      if (!details.open) holdScroll(() => (details.open = true))
+      const note = details.querySelectorAll('li')[n - 1]
+      if (!note) return
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        note.scrollIntoView({ block: 'nearest', behavior: reduce.matches ? 'auto' : 'smooth' })
+        note.animate([{ backgroundColor: 'rgba(138, 111, 46, 0.16)' }, { backgroundColor: 'transparent' }], { duration: 1800, easing: 'ease-out' })
+      }))
+    }
+
+    // Each new ayah turns the stars an eighth, like a page turning.
+    let turns = 0
+    section.querySelector('[data-shuffle]')?.addEventListener('click', () => {
+      section.style.setProperty('--turn', `${++turns * 45}deg`)
+      show(pick())
+    })
+
+    // Stars drift and turn as the section passes through the viewport.
+    if (!reduce.matches) {
+      let queued = false
+      const update = () => {
+        queued = false
+        const box = section.getBoundingClientRect()
+        const p = Math.max(-1, Math.min(1, (box.top + box.height / 2 - innerHeight / 2) / innerHeight))
+        section.style.setProperty('--p', p.toFixed(3))
+      }
+      addEventListener('scroll', () => queued || ((queued = true), requestAnimationFrame(update)), { passive: true })
+      update()
+    }
   }
 </script>
