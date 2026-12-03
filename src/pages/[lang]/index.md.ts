@@ -3,6 +3,7 @@ import {
   FACEBOOK_URL,
   GITHUB_DATA_URL,
   LANGS,
+  LEARN_URL,
   LISTEN_URL,
   READER_URL,
   SITE_URL,
@@ -47,6 +48,10 @@ ${t.modes.sub}
 - [${t.modes.buttons.verse}](${READER_URL}/1)
 - [${t.modes.buttons.mushaf}](${READER_URL}/page/1)
 - [${t.modes.buttons.book}](${READER_URL}/page/1)
+
+## ${t.learn.heading.join(' ')}
+
+- [${t.learn.eyebrow}](${LEARN_URL})
 
 ## ${t.hub.heading.join(' ')}
 

@@ -56,6 +56,13 @@ export default {
     bookDesc: 'On a wide screen, two pages open like a book, with the translation beside the text',
     open: 'Open this mode',
   },
+  learn: {
+    eyebrow: 'Qiraati reading lessons in Thai',
+    heading: ['Want to read the Quran?', 'Qiraati for children and anyone keen to learn'],
+    figure: 'Two children on a mat in a garden give each other a high five beside a tablet showing Arabic letters',
+    invite: 'Begin with the very first letter and practise one lesson at a time, on your own or beside your child. The lessons are taught in Thai.',
+    cta: 'Start the first lesson',
+  },
   hub: {
     heading: ['A knowledge hub', 'in Thai'],
     body: 'Read, then listen. Listen, then learn the background. Learn, then note it down. Everything flows on one page, with no switching back and forth.',
@@ -63,7 +70,7 @@ export default {
     soon: 'Coming soon',
     features: [
       { num: '01', title: 'Listen', q: 'Want to hear the Arabic recitation followed by its Thai meaning?', where: 'Recitation and a short Thai tafsir are available now', aria: 'Go to listening' },
-      { num: '02', title: 'Learn', q: 'What event was this Ayah revealed about?', where: 'Asbab al-Nuzul and explanations', aria: 'Go to learning' },
+      { num: '02', title: 'Background', q: 'What event was this Ayah revealed about?', where: 'Asbab al-Nuzul and explanations', aria: 'Go to the background of an ayah' },
       { num: '03', title: 'Notes', q: 'Want to jot down what this Ayah taught you and come back to it?', where: 'Personal notes on each Ayah', aria: 'Go to notes' },
       { num: '04', title: 'Favourites', q: 'Which Ayahs do you want to keep close?', where: 'Save them and group them into sets', aria: 'Go to favourites' },
     ],

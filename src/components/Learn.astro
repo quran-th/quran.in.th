@@ -1,0 +1,84 @@
+---
+import Icon from './Icon.astro'
+import { LEARN_URL, useT, type Lang } from '../i18n'
+
+interface Props {
+  lang: Lang
+}
+
+const t = useT(Astro.props.lang).learn
+---
+
+<section id="learn" class="snap-start mx-auto box-border max-w-[1100px] scroll-mt-6 overflow-x-clip px-[5%] py-20 text-center md:py-[120px]">
+  <span class="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] text-ink-mid shadow-[0_4px_14px_rgba(23,26,58,.06)]">
+    <span class="size-2 rounded-full bg-gold"></span>
+    {t.eyebrow}
+  </span>
+  <h2 class="m-0 mt-6 text-balance text-[28px] leading-[1.35] tracking-[-0.01em] md:text-[clamp(40px,5vw,56px)] md:leading-[1.2]">
+    <span class="font-light">{t.heading[0]}</span><br /><span class="font-medium">{t.heading[1]}</span>
+  </h2>
+
+  {/* One flat picture, with the butterfly and the high-five sparks lifted out as layers so they can move.
+      Phones show it wider than the column, so the children stay large enough to read. */}
+  <div class="learn-scene relative mt-10 aspect-[3/1] w-[126%] -translate-x-[10.3%] md:mt-14 md:w-full md:translate-x-0" role="img" aria-label={t.figure}>
+    <img
+      src="/art/qiraati/scene-1200.webp"
+      srcset="/art/qiraati/scene-760.webp 760w, /art/qiraati/scene-1200.webp 1200w, /art/qiraati/scene-2000.webp 2000w"
+      sizes="(min-width: 1100px) 990px, (min-width: 768px) 90vw, 114vw"
+      alt=""
+      width="2172"
+      height="724"
+      loading="lazy"
+      decoding="async"
+      fetchpriority="low"
+      class="size-full"
+    />
+    <img src="/art/qiraati/spark.webp" alt="" width="126" height="80" loading="lazy" decoding="async" class="learn-spark absolute h-auto" style="left:47.376%; top:9.53%; width:5.801%" />
+    <span aria-hidden="true" class="learn-flight absolute block" style="left:19.291%; top:31.215%; width:4.19%">
+      <img src="/art/qiraati/butterfly.webp" alt="" width="91" height="90" loading="lazy" decoding="async" class="learn-wings block h-auto w-full" />
+    </span>
+  </div>
+
+  <p class="mx-auto mt-10 max-w-[30em] text-balance text-[17px] leading-[1.75] text-ink-soft md:text-[19px]">
+    {/* Lines may break only at the copy's own spaces, never inside a Thai phrase. */}
+    {t.invite.split(' ').map((phrase) => <><span class="whitespace-nowrap">{phrase}</span>{' '}</>)}
+  </p>
+  <a href={LEARN_URL} class="mt-6 inline-flex h-12 items-center gap-3 rounded-lg bg-ink px-6 text-[15px] text-white hover:text-white">
+    {t.cta}
+    <Icon name="arrow" size={16} />
+  </a>
+</section>
+
+<style>
+  /* Transform and opacity only, so the browser can animate these without redrawing the page. */
+  @media (prefers-reduced-motion: no-preference) {
+    .learn-spark { transform-origin: 50% 100%; animation: spark 3.6s cubic-bezier(0.2, 0.7, 0.2, 1) infinite; }
+    .learn-flight { animation: flight 11s ease-in-out infinite; }
+    .learn-wings { animation: wings 0.42s ease-in-out infinite alternate; }
+    @supports (animation-timeline: view()) {
+      .learn-scene { animation: arrive linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+    }
+  }
+  @keyframes spark {
+    0%, 8% { opacity: 0; transform: scale(0.4); }
+    18% { opacity: 1; transform: scale(1.3); }
+    28%, 74% { opacity: 1; transform: scale(1); }
+    88%, 100% { opacity: 0; transform: scale(1.1); }
+  }
+  /* Offsets are multiples of the butterfly's own size: out over the flowers, up, and back. */
+  @keyframes flight {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    18% { transform: translate(70%, -75%) rotate(8deg); }
+    38% { transform: translate(190%, -35%) rotate(14deg); }
+    56% { transform: translate(120%, -120%) rotate(-6deg); }
+    78% { transform: translate(-60%, -70%) rotate(-12deg); }
+  }
+  @keyframes wings {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0.62); }
+  }
+  @keyframes arrive {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+</style>

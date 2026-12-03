@@ -24,6 +24,10 @@ Training of AI models on this content (text or audio) is not permitted without w
 
 - Listening is built into the reader: open any surah and press play, or link straight to playback with `?play`, e.g. [Al-Fatihah](https://read.quran.in.th/1?play), [Ayat al-Kursi](https://read.quran.in.th/2/255?play). Add `reciter={id}` to choose the reciter.
 
+## Learn to read
+
+- [Qiraati reading lessons](https://quran.in.th/learn): learn to read the Quran's Arabic from the first letter, taught in Thai
+
 ## Open data and contributing
 
 - [Quran database on GitHub](https://github.com/quran-th/quran-database): the proofread Thai translation, footnotes and Arabic text as open data, with release history

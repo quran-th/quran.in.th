@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro'
 import Hero from '../../components/Hero.astro'
 import ContinueReading from '../../components/ContinueReading.astro'
 import ReadingModes from '../../components/ReadingModes.astro'
+import Learn from '../../components/Learn.astro'
 import KnowledgeHub from '../../components/KnowledgeHub.astro'
 import TableOfContents from '../../components/TableOfContents.astro'
 import Contribute from '../../components/Contribute.astro'
@@ -22,6 +23,7 @@ const lang = Astro.params.lang as Lang
     <main>
       <ContinueReading lang={lang} />
       <ReadingModes lang={lang} />
+      <Learn lang={lang} />
       <KnowledgeHub lang={lang} />
       <TableOfContents lang={lang} />
       <Contribute lang={lang} />

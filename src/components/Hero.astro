@@ -120,7 +120,7 @@ const navLink = 'flex h-11 items-center'
       <span><span class="font-semibold">quran</span><span class="font-light">.in.th</span></span>
     </a>
     <nav aria-label={t.nav.aria} class="ml-auto hidden items-center gap-8 text-[15px] md:flex">
-      <a href="#hub" class={navLink}>{t.nav.learn}</a>
+      <a href="#learn" class={navLink}>{t.nav.learn}</a>
       <a href="#contribute" class={navLink}>{t.nav.contribute}</a>
       <a href={langUrl(other)} hreflang={other} lang={other} aria-label={t.switchLang.aria} class={navLink}>{t.switchLang.label}</a>
       <a href={startUrl} class="flex h-11 items-center rounded-lg border border-current px-5 text-sm">{t.nav.start}</a>
@@ -141,7 +141,7 @@ const navLink = 'flex h-11 items-center'
       hidden
       class="absolute top-[72px] right-4 left-4 z-20 flex-col rounded-2xl bg-white p-3 text-[15px] text-ink shadow-[0_12px_40px_rgba(23,26,58,.12)] [&:not([hidden])]:flex md:hidden"
     >
-      <a href="#hub" class="flex h-12 items-center rounded-lg px-3">{t.nav.learn}</a>
+      <a href="#learn" class="flex h-12 items-center rounded-lg px-3">{t.nav.learn}</a>
       <a href="#contribute" class="flex h-12 items-center rounded-lg px-3">{t.nav.contribute}</a>
       <a href={langUrl(other)} hreflang={other} lang={other} aria-label={t.switchLang.aria} class="flex h-12 items-center rounded-lg px-3">{t.switchLang.label}</a>
       <a href={startUrl} class="mt-1 flex h-12 items-center justify-center rounded-lg bg-ink text-sm text-white hover:text-white">{t.nav.start}</a>
