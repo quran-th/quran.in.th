@@ -39,14 +39,14 @@ const t = useT(Astro.props.lang).learn
     </span>
   </div>
 
-  <p class="mx-auto mt-10 max-w-[30em] text-balance text-[17px] leading-[1.75] text-ink-soft md:text-[19px]">
-    {/* Lines may break only at the copy's own spaces, never inside a Thai phrase. */}
-    {t.invite.split(' ').map((phrase) => <><span class="whitespace-nowrap">{phrase}</span>{' '}</>)}
-  </p>
-  <a href={LEARN_URL} class="mt-6 inline-flex h-12 items-center gap-3 rounded-lg bg-ink px-6 text-[15px] text-white hover:text-white">
+  <a href={LEARN_URL} class="mt-10 inline-flex h-12 items-center gap-3 rounded-lg bg-ink px-6 text-[15px] text-white hover:text-white">
     {t.cta}
     <Icon name="arrow" size={16} />
   </a>
+  <p class="mx-auto mt-6 max-w-[30em] text-balance text-[17px] leading-[1.75] text-ink-soft md:text-[19px]">
+    {/* Lines may break only at the copy's own spaces, never inside a Thai phrase. */}
+    {t.invite.split(' ').map((phrase) => <><span class="whitespace-nowrap">{phrase}</span>{' '}</>)}
+  </p>
 </section>
 
 <style>
