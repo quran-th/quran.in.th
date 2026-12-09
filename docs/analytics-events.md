@@ -10,7 +10,7 @@ The canonical copy lives in quran-web (`docs/analytics-events.md`). Edit it ther
 
 These are not optional. Thai PDPA treats religious belief as sensitive data, and reading history can reveal it.
 
-- Never write an identifier: no IP, no user-agent string, no hash of either, no Ray ID, no account or learner id, no session id.
+- Never write an identifier: no IP, no user-agent string, no hash of either, no Ray ID, no account or learner id, nothing that lasts beyond one visit. The only exception is the random per-visit key on `session` events.
 - Never link an event to a signed-in account.
 - Paths are route templates with query string and fragment removed. No surah, ayah, page, book or lesson number is recorded anywhere.
 - Drop the event when the browser sends `DNT: 1` or `Sec-GPC: 1`, or when `navigator.webdriver` is true. Check on both client and server.
