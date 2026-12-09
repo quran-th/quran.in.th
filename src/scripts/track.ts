@@ -64,7 +64,8 @@ const save = () => {
 
 function flush() {
   while (queue.length) {
-    const body = JSON.stringify(queue.splice(0, 20))
+    // One event per request: Analytics Engine samples the data points of a single invocation, so batches lose rows
+    const body = JSON.stringify(queue.splice(0, 1))
     let sent = false
     try { sent = navigator.sendBeacon(ENDPOINT, body) } catch {}
     if (!sent) fetch(ENDPOINT, { method: 'POST', body, keepalive: true }).catch(() => {})

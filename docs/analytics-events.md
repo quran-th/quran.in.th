@@ -175,7 +175,7 @@ Main-link clicks are `feature` events (`cta_*`).
   - home: `/e` (quran.in.th sends every `/api/*` request to listen.quran.in.th)
   - learn: `/learn/api/e`
 - **Sending:** `navigator.sendBeacon(url, JSON.stringify(batch))`. The body is `text/plain`, so there is no CORS preflight. Fall back to `fetch(..., { keepalive: true })`.
-- **Batch:** an array of at most 20 events.
+- **One event per request:** the body is still an array, but the client sends a single event in each request. Analytics Engine samples the data points written in one invocation: a batch of 8 kept 4 rows at ×2, verified 2026-12-09. Batches would drop first pageviews and visit summaries. The server still accepts up to 20 events.
 - **Event shape:** `{ e, p, d1?, d2?, ref?, utm?, lang?, gap?, display?, nd?, nw?, nm?, v?, v2?, v3? }`. A `session` event instead carries `{ e: 'session', p, d1, d2, k, f, j, en, sc, rev, ... }`: `k` visit key, `f` features, `j` journey, `en` engaged seconds, `sc` screens, `rev` update number.
 - **Derived on the server:** country, device and browser. The client never sends them.
 - **Response:** always `204`, valid or not, so the beacon never reveals why something was dropped.
