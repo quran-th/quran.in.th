@@ -1,4 +1,4 @@
-import { ingest } from './analytics'
+import { ingest } from './analytics-ingest'
 
 const LANGS = ['th', 'en'] as const
 type Lang = (typeof LANGS)[number]

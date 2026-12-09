@@ -15,7 +15,11 @@ These are not optional. Thai PDPA treats religious belief as sensitive data, and
 - Paths are route templates with query string and fragment removed. No surah, ayah, page, book or lesson number is recorded anywhere.
 - Drop the event when the browser sends `DNT: 1` or `Sec-GPC: 1`, or when `navigator.webdriver` is true. Check on both client and server.
 - Drop known bots at ingest with a user-agent regex. The UA string is used for that and for device and browser class, then thrown away.
-- Write nothing in dev: no binding, or the host is localhost.
+- Write nothing outside production. The server writes only when the request host is `read.quran.in.th` or `quran.in.th`. Dev, localhost, `*.workers.dev` and preview hosts write nothing.
+- `path` must be one of the site's templates in the **Path templates** list. Anything else is written as `/:other`, so a mistyped `/yasin` never stores the surah someone wanted.
+- `utm` must match `[a-z_-]{1,32}` (no digits, so no phone numbers). Anything else is written as `''`.
+- When DNT/GPC is set, the client writes nothing on the device either.
+- Validation and slot writing live in one module, `analytics-ingest.ts`. It is byte-identical in all three repos and takes the site as an argument.
 - Unique visitors are counted with on-device flags only (`localStorage`). The flag never leaves the device. Only a 0/1 bit does.
 - Analytics Engine keeps data for 3 months. Long-term numbers come from the monthly rollup in contribute, not from raw events.
 
@@ -53,6 +57,33 @@ Slots are positional. **Never reorder or reuse a slot**: old rows keep their mea
 | double10 | rev | `session` only: update number. The visit's latest row has the highest value |
 
 Flags use the device's local date. Every flag key is per site (`qa:<site>:day`...).
+
+## Path templates
+
+The full allowlist. Anything else is written as `/:other`.
+
+- read: `/`, `/:surah`, `/:surah/:ayah`, `/page/:page`, `/reader/recent`, `/:other`
+- home: `/`, `/:other`
+- learn: `/learn`, `/learn/qiraati`, `/learn/qiraati/start`, `/learn/qiraati/levelup`, `/learn/qiraati/:book`, `/learn/qiraati/:book/:lesson`, `/:other`. Add further Astro pages here as they come.
+
+## Counting rules
+
+- **Pageview (read):** sent when the route **template** changes, or when the surah changes. Scrolling that updates the ayah in the URL and turning Mushaf pages are reading inside one screen, so they are not pageviews.
+- **Coming back to the app:** a tab or installed app resumed from memory (`visibilitychange` visible), or a page restored from the back/forward cache (`pageshow` persisted), sends a pageview when the local date differs from the stored last-visit date or a new visit has started. Without this, daily, weekly and monthly users who keep the installed app open would never be counted.
+- **Every event** carries `display` and `lang`. Missing values are written as `''`.
+- **`ref`:** `''` for `quran.in.th` and any `*.quran.in.th` referrer.
+- **`audio`:** one row per listening stretch, sent on pause, end, change of surah or hide. Seconds under 5 carry over to the next stretch instead of being dropped.
+- **Engaged time:** starts at zero on every page load. Only real input or playing recitation makes time count.
+- **A visit after 30 minutes idle:** checked on every input as well as on visibility changes. The first input after a long idle on a visible tab starts a new visit.
+- **One visit key per tab:**
+  - The stored visit has a `closed` flag. `pagehide` sets it to true, and the load that adopts the visit sets it back to false.
+  - A load that finds `closed: false` is a duplicated or opener-spawned tab, so it starts a new visit key.
+  - A reload, which fired `pagehide` first, continues the visit.
+- **Session rows:** sent only when something changed since the last send. A hide that fires both `visibilitychange` and `pagehide` writes one row.
+- **Gap:** `days <= 0` is `0`.
+- **Bot filter:** one shared regex, word-bounded so that DuckDuckGo's browser and Cubot phones pass:
+  `\b(bot|crawler|spider|slurp)\b|googlebot|bingbot|headless|lighthouse|facebookexternalhit|preview|curl|wget|python-requests|httpclient`.
+  An empty UA counts as a bot.
 
 ## Events
 
