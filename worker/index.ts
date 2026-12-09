@@ -1,3 +1,5 @@
+import { ingest } from './analytics'
+
 const LANGS = ['th', 'en'] as const
 type Lang = (typeof LANGS)[number]
 
@@ -6,6 +8,7 @@ const LISTEN_ORIGIN = 'https://listen.quran.in.th'
 
 interface Env {
   ASSETS: Fetcher
+  EVENTS: AnalyticsEngineDataset
 }
 
 function isLang(value: string | null | undefined): value is Lang {
@@ -30,6 +33,9 @@ function resolveLang(request: Request, url: URL): { lang: Lang; explicit: boolea
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
+
+    // Must come before the /api/ redirect below.
+    if (url.pathname === '/e') return ingest(request, env, 'home')
 
     // quran.in.th used to be the audio site; its API moved to listen.quran.in.th.
     if (url.pathname.startsWith('/api/')) {

@@ -8,8 +8,9 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/", "/th", "/th/", "/en", "/en/", "/api/*"]
+    "run_worker_first": ["/", "/th", "/th/", "/en", "/en/", "/api/*", "/e"]
   },
+  "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "quran_events" }],
   "observability": {
     "enabled": true
   }
