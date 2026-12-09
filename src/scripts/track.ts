@@ -114,6 +114,8 @@ export const feature = safe((name: string) => {
   save()
 })
 
+let countedDay = ''
+
 /** `resumed` is a return to an open tab: the referrer and utm belong to the load, so they are not sent again. */
 export const pageview = safe((resumed = false) => {
   if (off) return
@@ -130,6 +132,7 @@ export const pageview = safe((resumed = false) => {
     gap: !prev ? 'new' : days <= 0 ? '0' : days <= 1 ? '1' : days <= 7 ? '2-7' : days <= 30 ? '8-30' : '30+',
   })
   write('localStorage', key('day'), day)
+  countedDay = day
 })
 
 /** Back in an open tab or restored from the back/forward cache: count a new visit or a new day. */
@@ -142,6 +145,7 @@ const resume = () => {
     screen(SCREEN())
   }
   if (idle || read('localStorage', key('day')) !== today()) pageview(true)
+  countedDay = today()
   save()
 }
 
@@ -151,7 +155,7 @@ if (!off) {
     save()
     const touch = safe(() => {
       const now = Date.now()
-      if (now - visit.t >= IDLE) resume()
+      if (now - visit.t >= IDLE || today() !== countedDay) resume()
       last = now
     })
     for (const t of ['scroll', 'pointerdown', 'keydown', 'touchstart']) addEventListener(t, touch, { capture: true, passive: true })
