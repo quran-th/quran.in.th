@@ -155,6 +155,8 @@ if (!off) {
     save()
     const touch = safe(() => {
       const now = Date.now()
+      // Scroll fires every frame; engagement only needs one-second resolution
+      if (now - last < 1000) return
       if (now - visit.t >= IDLE || today() !== countedDay) resume()
       last = now
     })
