@@ -1,0 +1,134 @@
+---
+import '../styles/global.css'
+import { SITE_URL } from '../i18n'
+
+const canonical = `${SITE_URL}/privacy/`
+const updated = '12 ธันวาคม 2569'
+const updatedEn = '12 December 2026'
+const CONTACT = 'contact@quran.in.th'
+
+const h2 = 'mt-12 mb-3 text-[22px] font-semibold leading-snug text-ink'
+const p = 'my-3 text-[16px] leading-[1.85] text-ink-soft'
+const ul = 'my-3 flex list-disc flex-col gap-2 pl-6 text-[16px] leading-[1.8] text-ink-soft marker:text-dot'
+const code = 'rounded bg-ghost px-1.5 py-0.5 font-mono text-[14px] text-ink'
+---
+
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>นโยบายความเป็นส่วนตัว · quran.in.th</title>
+    <meta name="description" content="quran.in.th เก็บข้อมูลอะไรบ้างเมื่อคุณเข้าสู่ระบบ ใช้คุกกี้อะไร และลบบัญชีได้อย่างไร" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&display=swap" />
+  </head>
+  <body>
+    <main class="mx-auto max-w-[720px] px-5 pt-12 pb-24 md:pt-20">
+      <a href="/" class="text-[15px] text-muted hover:text-ink">← quran.in.th</a>
+
+      <h1 class="mt-8 mb-2 text-[32px] font-semibold leading-tight text-ink md:text-[40px]">นโยบายความเป็นส่วนตัว</h1>
+      <p class="m-0 text-[14px] text-muted">ปรับปรุงล่าสุด {updated} · <a href="#english" class="text-muted underline underline-offset-4 hover:text-ink">English below</a></p>
+
+      <p class={p + ' mt-8'}>
+        หน้านี้อธิบายว่าเว็บในเครือ quran.in.th เก็บข้อมูลอะไรบ้าง เก็บไว้ทำอะไร และคุณลบข้อมูลของคุณได้อย่างไร
+        ครอบคลุมหน้าแรก quran.in.th, การอ่านอัลกุรอานที่ read.quran.in.th และบทเรียนที่ quran.in.th/learn
+      </p>
+
+      <h2 class={h2}>ไม่ต้องเข้าสู่ระบบก็ใช้ได้ทุกอย่าง</h2>
+      <p class={p}>
+        คุณอ่าน ฟังเสียงอ่าน และเรียนได้ครบโดยไม่ต้องมีบัญชี
+        การเข้าสู่ระบบมีไว้สำหรับคนที่อยากให้ที่คั่นหน้า รายการท่องจำ และความคืบหน้าในบทเรียนตามไปทุกเครื่องที่ใช้
+      </p>
+
+      <h2 class={h2}>เข้าสู่ระบบด้วย Google หรือ LINE</h2>
+      <p class={p}>
+        การเข้าสู่ระบบทำผ่าน Google หรือ LINE ที่ quran.in.th/auth เราขอสิทธิ์จากผู้ให้บริการเพียง OpenID
+        ซึ่งบอกเราได้แค่ว่าเป็นบัญชีเดิมทุกครั้งที่คุณกลับมา
+      </p>
+      <ul class={ul}>
+        <li>เราเก็บเฉพาะรหัสบัญชีที่ Google หรือ LINE ส่งมา</li>
+        <li>เราไม่เก็บอีเมล ชื่อ เบอร์โทรศัพท์ หรือรูปโปรไฟล์ของคุณ</li>
+        <li>บัญชีเดียวผูกได้ทั้ง Google และ LINE เพื่อให้เข้าสู่ระบบด้วยวิธีไหนก็เจอข้อมูลชุดเดียวกัน</li>
+      </ul>
+
+      <h2 class={h2}>สิ่งที่บัญชีของคุณเก็บไว้</h2>
+      <p class={p}>ที่ read.quran.in.th (การอ่าน):</p>
+      <ul class={ul}>
+        <li>ที่คั่นหน้า</li>
+        <li>รายการที่อ่านล่าสุด</li>
+        <li>รายการท่องจำ</li>
+      </ul>
+      <p class={p}>ที่ quran.in.th/learn (บทเรียน):</p>
+      <ul class={ul}>
+        <li>โปรไฟล์ผู้เรียน ซึ่งมีแค่ชื่อเล่นกับสีที่เลือก เราไม่เก็บข้อมูลอื่นใดเกี่ยวกับเด็กหรือผู้เรียน</li>
+        <li>ความคืบหน้าในแต่ละบทเรียน</li>
+        <li>เป้าหมายรายวันและจำนวนวันที่เรียนต่อเนื่อง</li>
+      </ul>
+      <p class={p}>
+        การตั้งค่าการอ่าน เช่น ขนาดตัวอักษรหรือฉบับแปล เก็บไว้ในเครื่องของคุณเท่านั้น ไม่ได้ส่งมาที่เรา
+      </p>
+
+      <h2 class={h2}>คุกกี้ที่เราใช้</h2>
+      <ul class={ul}>
+        <li>
+          <code class={code}>ql_session</code> จำว่าคุณเข้าสู่ระบบอยู่ อ่านได้จากเซิร์ฟเวอร์เท่านั้น (httpOnly)
+          มีอายุ 60 วันและต่ออายุเองเมื่อคุณกลับมาใช้ แต่ไม่เกิน 1 ปีนับจากวันที่เข้าสู่ระบบ
+        </li>
+        <li><code class={code}>ql_last</code> จำว่าครั้งก่อนคุณเข้าสู่ระบบด้วย Google หรือ LINE เพื่อแสดงปุ่มนั้นให้ก่อน</li>
+        <li>คุกกี้ชั่วคราวระหว่างเข้าสู่ระบบ ใช้ยืนยันว่าการเข้าสู่ระบบเริ่มจากเบราว์เซอร์ของคุณเอง และหมดอายุภายใน 10 นาที</li>
+        <li><code class={code}>lang</code> บนหน้าแรก จำภาษาที่คุณเลือกไว้</li>
+      </ul>
+      <p class={p}>เราไม่ใช้คุกกี้โฆษณาหรือคุกกี้ติดตามจากบริษัทอื่น</p>
+
+      <h2 class={h2}>สถิติการใช้งาน</h2>
+      <p class={p}>
+        เรานับการใช้งานแบบรวมยอดเท่านั้น เช่น วันนี้มีการเปิดหน้าอ่านกี่ครั้ง โดยไม่ใช้คุกกี้และไม่ระบุตัวบุคคล
+        เราไม่เคยบันทึกว่าใครอ่านซูเราะห์หรืออายะห์ไหน
+      </p>
+
+      <h2 class={h2}>การแบ่งปันข้อมูล</h2>
+      <p class={p}>
+        เราไม่ขายข้อมูลและไม่ส่งข้อมูลให้ผู้ลงโฆษณา
+        เว็บทั้งหมดทำงานบน Cloudflare (Workers และฐานข้อมูล D1) ซึ่งเป็นผู้ให้บริการโฮสต์ที่เก็บข้อมูลให้เรา
+      </p>
+
+      <h2 class={h2}>ลบบัญชี</h2>
+      <p class={p}>
+        คุณลบบัญชีได้เองจากแผงบัญชีในเว็บ เมื่อลบแล้ว เราจะลบบัญชี การเชื่อมต่อกับ Google และ LINE
+        การเข้าสู่ระบบทุกเครื่อง รายการของคุณที่ read.quran.in.th และโปรไฟล์ผู้เรียนที่ quran.in.th/learn
+        ถ้าคุณเคยเข้าสู่ระบบด้วย LINE เราจะแจ้ง LINE ให้ยกเลิกการเชื่อมต่อแอปนี้กับบัญชี LINE ของคุณด้วย
+      </p>
+
+      <h2 class={h2}>ติดต่อเรา</h2>
+      <p class={p}>
+        มีคำถามเรื่องข้อมูลของคุณ ส่งอีเมลมาที่ <a href={`mailto:${CONTACT}`} class="underline underline-offset-4">{CONTACT}</a>
+      </p>
+
+      <hr class="mt-16 mb-0 border-0 border-t border-rule" />
+
+      <section id="english" lang="en">
+        <h2 class={h2}>Privacy policy (English)</h2>
+        <p class="m-0 text-[14px] text-muted">Last updated {updatedEn}. The Thai text above is the main version.</p>
+        <p class={p}>
+          This covers quran.in.th, the Qur'an reader at read.quran.in.th and the lessons at quran.in.th/learn.
+        </p>
+        <ul class={ul}>
+          <li><strong class="font-semibold text-ink">Signing in is optional.</strong> Reading, listening and learning all work without an account.</li>
+          <li><strong class="font-semibold text-ink">Sign-in</strong> uses Google or LINE through quran.in.th/auth. We request only the OpenID scope and keep only the account ID the provider sends. We do not keep your email address, name, phone number or profile picture. One account can link both Google and LINE.</li>
+          <li><strong class="font-semibold text-ink">What an account stores.</strong> On read.quran.in.th: bookmarks, recently read and memorisation lists. On quran.in.th/learn: learner profiles (a nickname and a colour only, nothing else about children), lesson progress, daily goals and streaks. Reading settings stay on your device.</li>
+          <li><strong class="font-semibold text-ink">Cookies.</strong> <code class={code}>ql_session</code> keeps you signed in (httpOnly, 60 days, renewed as you use the site, never longer than one year after sign-in). <code class={code}>ql_last</code> remembers whether you last used Google or LINE. Short-lived cookies during sign-in expire within 10 minutes. <code class={code}>lang</code> remembers the language chosen on the home page. No advertising or third-party tracking cookies.</li>
+          <li><strong class="font-semibold text-ink">Analytics</strong> are cookieless, aggregate counts only. We never record what anyone reads.</li>
+          <li><strong class="font-semibold text-ink">Sharing.</strong> We do not sell data or share it with advertisers. The sites are hosted on Cloudflare (Workers and D1).</li>
+          <li><strong class="font-semibold text-ink">Deleting your account.</strong> You can delete your account from the account panel. This removes the account, its Google and LINE links, all sessions, your reader lists and your Learn profiles. If you used LINE, we also ask LINE to unlink this app from your LINE account.</li>
+          <li><strong class="font-semibold text-ink">Contact:</strong> <a href={`mailto:${CONTACT}`} class="underline underline-offset-4">{CONTACT}</a></li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>
