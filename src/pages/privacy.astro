@@ -58,8 +58,11 @@ const code = 'rounded bg-ghost px-1.5 py-0.5 font-mono text-[14px] text-ink'
           เราไม่เก็บไว้บนเซิร์ฟเวอร์ของเรา และเมื่อคุณออกจากระบบ ข้อมูลนี้จะถูกลบออกจากเครื่อง
         </li>
         <li>
-          ข้อยกเว้นเดียวคือการเข้าสู่ระบบให้แอปบนหน้าจอโฮมของ iPhone ซึ่งต้องส่งต่อจากเบราว์เซอร์ไปที่แอป
-          ระหว่างนั้นเราพักชื่อและรูปไว้ไม่เกิน 10 นาที และลบทันทีที่แอปได้รับ
+          มีสองกรณีที่เราพักชื่อและรูปไว้บนเซิร์ฟเวอร์ชั่วคราว
+          <ul class="mt-2 flex list-[circle] flex-col gap-1.5 pl-6">
+            <li>เข้าสู่ระบบให้แอปบนหน้าจอโฮมของ iPhone ซึ่งต้องส่งต่อจากเบราว์เซอร์ไปที่แอป เราพักไว้ไม่เกิน 10 นาที และลบทันทีที่แอปได้รับ</li>
+            <li>เข้าสู่ระบบด้วย LINE แล้วไปจบในเบราว์เซอร์อื่น จนต้องกดยืนยันว่าจะเข้าสู่ระบบต่อ เราพักไว้ไม่เกิน 5 นาที และลบทันทีที่คุณยืนยัน</li>
+          </ul>
         </li>
         <li>เราไม่เก็บอีเมลหรือเบอร์โทรศัพท์ของคุณ</li>
         <li>บัญชีเดียวผูกได้ทั้ง Google และ LINE เพื่อให้เข้าสู่ระบบด้วยวิธีไหนก็เจอข้อมูลชุดเดียวกัน</li>
@@ -89,7 +92,7 @@ const code = 'rounded bg-ghost px-1.5 py-0.5 font-mono text-[14px] text-ink'
           มีอายุ 60 วันและต่ออายุเองเมื่อคุณกลับมาใช้ แต่ไม่เกิน 1 ปีนับจากวันที่เข้าสู่ระบบ
         </li>
         <li><code class={code}>ql_last</code> จำว่าครั้งก่อนคุณเข้าสู่ระบบด้วย Google หรือ LINE เพื่อแสดงปุ่มนั้นให้ก่อน</li>
-        <li><code class={code}>ql_profile</code> ส่งชื่อและรูปโปรไฟล์จากการเข้าสู่ระบบไปยังหน้าเว็บ แล้วหมดอายุภายใน 5 นาที</li>
+        <li><code class={code}>ql_profile</code> ส่งชื่อ รูปโปรไฟล์ และรหัสบัญชีจากการเข้าสู่ระบบไปยังหน้าเว็บ เพื่อให้หน้าเว็บรู้ว่าชื่อนั้นเป็นของบัญชีที่เข้าสู่ระบบอยู่ แล้วหมดอายุภายใน 5 นาที</li>
         <li>คุกกี้ชั่วคราวระหว่างเข้าสู่ระบบ ใช้ยืนยันว่าการเข้าสู่ระบบเริ่มจากเบราว์เซอร์ของคุณเอง และหมดอายุภายใน 10 นาที</li>
         <li><code class={code}>lang</code> บนหน้าแรก จำภาษาที่คุณเลือกไว้</li>
       </ul>
@@ -129,9 +132,9 @@ const code = 'rounded bg-ghost px-1.5 py-0.5 font-mono text-[14px] text-ink'
         </p>
         <ul class={ul}>
           <li><strong class="font-semibold text-ink">Signing in is optional.</strong> Reading, listening and learning all work without an account.</li>
-          <li><strong class="font-semibold text-ink">Sign-in</strong> uses Google or LINE through quran.in.th/auth. We ask the provider for the OpenID scope and the basic profile (your name and profile picture). On our servers we keep only the account ID the provider sends. Your name and picture are sent to your browser and kept only on your device, to show on your account card; they are never stored on our servers, and signing out removes them from the device. The one exception is signing in for the iPhone home-screen app: during that hand-over they are held for at most 10 minutes and deleted as soon as the app receives them. We do not keep your email address or phone number. One account can link both Google and LINE.</li>
+          <li><strong class="font-semibold text-ink">Sign-in</strong> uses Google or LINE through quran.in.th/auth. We ask the provider for the OpenID scope and the basic profile (your name and profile picture). On our servers we keep only the account ID the provider sends. Your name and picture are sent to your browser and kept only on your device, to show on your account card; they are never stored on our servers, and signing out removes them from the device. Our servers hold them briefly in two cases only: when you sign in for the iPhone home-screen app, for at most 10 minutes during the hand-over, deleted as soon as the app receives them; and when a LINE sign-in finishes in another browser and asks you to confirm, for at most 5 minutes, deleted as soon as you confirm. We do not keep your email address or phone number. One account can link both Google and LINE.</li>
           <li><strong class="font-semibold text-ink">What an account stores.</strong> On read.quran.in.th: bookmarks, recently read and memorisation lists. On quran.in.th/learn: learner profiles (a nickname and a colour only, nothing else about children), lesson progress, daily goals and streaks. Reading settings stay on your device.</li>
-          <li><strong class="font-semibold text-ink">Cookies.</strong> <code class={code}>ql_session</code> keeps you signed in (httpOnly, 60 days, renewed as you use the site, never longer than one year after sign-in). <code class={code}>ql_last</code> remembers whether you last used Google or LINE. <code class={code}>ql_profile</code> carries your name and picture from sign-in to the page and expires within 5 minutes. Short-lived cookies during sign-in expire within 10 minutes. <code class={code}>lang</code> remembers the language chosen on the home page. No advertising or third-party tracking cookies.</li>
+          <li><strong class="font-semibold text-ink">Cookies.</strong> <code class={code}>ql_session</code> keeps you signed in (httpOnly, 60 days, renewed as you use the site, never longer than one year after sign-in). <code class={code}>ql_last</code> remembers whether you last used Google or LINE. <code class={code}>ql_profile</code> carries your name, picture and account ID from sign-in to the page, so the page knows the name belongs to the signed-in account, and expires within 5 minutes. Short-lived cookies during sign-in expire within 10 minutes. <code class={code}>lang</code> remembers the language chosen on the home page. No advertising or third-party tracking cookies.</li>
           <li><strong class="font-semibold text-ink">Analytics</strong> are cookieless, aggregate counts only. We never record what anyone reads.</li>
           <li><strong class="font-semibold text-ink">Sharing.</strong> We do not sell data or share it with advertisers. The sites are hosted on Cloudflare (Workers and D1).</li>
           <li><strong class="font-semibold text-ink">Deleting your account.</strong> You can delete your account from the account panel. This removes the account, its Google and LINE links, all sessions, your reader lists and your Learn profiles. If you used LINE, we also ask LINE to unlink this app from your LINE account.</li>
