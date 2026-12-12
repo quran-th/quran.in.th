@@ -79,7 +79,12 @@ const jsonLd = {
     {
       '@type': 'Dataset',
       name: lang === 'th' ? 'ฐานข้อมูลอัลกุรอานแปลไทย ฉบับตรวจทานโดยคน' : 'Human-proofread Thai Quran translation database',
+      description:
+        lang === 'th'
+          ? 'คำแปลอัลกุรอานภาษาไทย เชิงอรรถ และตัวบทภาษาอาหรับ ตรวจทานโดยคนเทียบกับฉบับพิมพ์ เผยแพร่เป็นไฟล์ CSV พร้อมประวัติการแก้ไขทุกรุ่น'
+          : 'The Thai Quran translation, footnotes and Arabic text, proofread by people against the printed edition and published as versioned CSV files with a release per change.',
       url: GITHUB_DATA_URL,
+      license: 'https://opensource.org/licenses/MIT',
       creator: { '@id': orgId },
       inLanguage: ['ar', 'th'],
       isAccessibleForFree: true,
