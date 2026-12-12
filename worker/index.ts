@@ -61,7 +61,11 @@ export default {
       const target = new URL(isLang(param) ? langPath(param) : '/', url)
       url.searchParams.delete('lang')
       target.search = url.search
-      const response = new Response(null, { status: 301, headers: { location: target.toString() } })
+      // no-store: a cached 301 would skip the Worker next time, so the cookie below would not be set again.
+      const response = new Response(null, {
+        status: 301,
+        headers: { location: target.toString(), 'cache-control': 'no-store' },
+      })
       // An explicit ?lang= has always been remembered; without the cookie, an old /?lang=th link would bounce an English reader.
       if (isLang(param)) response.headers.append('set-cookie', `lang=${param}; Path=/; Max-Age=31536000; SameSite=Lax; Secure`)
       return response

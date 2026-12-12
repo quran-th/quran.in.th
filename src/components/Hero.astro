@@ -220,11 +220,13 @@ const navLink = 'flex h-11 items-center'
 <script is:inline>
   // The choice is remembered client-side: / answers a lang=en cookie with a redirect to /en/, and a
   // cookie set on a redirect response would be lost once the browser caches that redirect.
-  document.querySelectorAll('[data-lang-switch]').forEach((link) =>
-    link.addEventListener('click', () => {
+  // pointerdown and contextmenu cover opening the link in a new tab, where no click fires.
+  document.querySelectorAll('[data-lang-switch]').forEach((link) => {
+    const remember = () => {
       document.cookie = `lang=${link.dataset.langSwitch}; Path=/; Max-Age=31536000; SameSite=Lax; Secure`
-    }),
-  )
+    }
+    for (const type of ['pointerdown', 'click', 'auxclick', 'contextmenu']) link.addEventListener(type, remember)
+  })
 </script>
 
 <script is:inline>
