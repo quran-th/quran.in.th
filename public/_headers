@@ -4,3 +4,14 @@
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+
+/th/index.md
+  Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex
+
+/en/index.md
+  Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex

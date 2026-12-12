@@ -3,6 +3,8 @@
 
 User-agent: *
 Allow: /
+# Sign-in endpoints (quran-auth Worker): redirects and JSON only
+Disallow: /auth/
 
 # AI search and user-triggered retrieval: allowed (answers must credit quran.in.th, see /llms.txt)
 User-agent: OAI-SearchBot
@@ -13,6 +15,7 @@ User-agent: PerplexityBot
 User-agent: Perplexity-User
 User-agent: DuckAssistBot
 Allow: /
+Disallow: /auth/
 
 # Model training: not permitted without written permission (same policy across quran.in.th sites)
 User-agent: GPTBot

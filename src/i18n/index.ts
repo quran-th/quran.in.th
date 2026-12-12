@@ -21,6 +21,8 @@ export function useT(lang: Lang) {
   return dictionaries[lang]
 }
 
+// Thai is the site's language and lives at /; English has its own path, which Google handles more
+// reliably than a ?lang= parameter.
 export function langUrl(lang: Lang) {
-  return `/?lang=${lang}`
+  return lang === 'th' ? '/' : `/${lang}/`
 }

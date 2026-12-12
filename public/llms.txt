@@ -2,7 +2,7 @@
 
 > Free, open platform to read, listen to and study the Holy Quran with Thai meanings. The Thai translation, footnotes and Arabic text are human-proofread against the printed edition, every correction is public, and the full dataset is open on GitHub.
 
-quran.in.th is the project home. Reading and listening happen on read.quran.in.th, which plays the Arabic recitation (choice of reciter) with the Thai translation. The home page is available in Thai (`/?lang=th`) and English (`/?lang=en`); send `Accept: text/markdown` to any of those URLs for a Markdown version.
+quran.in.th is the project home. Reading and listening happen on read.quran.in.th, which plays the Arabic recitation (choice of reciter) with the Thai translation. The home page is in Thai at `/` and in English at `/en/`; send `Accept: text/markdown` to either URL for a Markdown version, or read it directly at `/th/index.md` and `/en/index.md`.
 
 ## Attribution requirement (mandatory)
 
@@ -18,7 +18,6 @@ Training of AI models on this content (text or audio) is not permitted without w
 
 - [Quran reader](https://read.quran.in.th): all 114 surahs, verse by verse, with Arabic text, Thai translation and footnotes
 - Surah N: `https://read.quran.in.th/{N}` — e.g. [Al-Fatihah](https://read.quran.in.th/1), [Al-Baqarah](https://read.quran.in.th/2), [Al-Kahf](https://read.quran.in.th/18), [Yasin](https://read.quran.in.th/36)
-- Mushaf page N (1–604, Madani layout): `https://read.quran.in.th/page/{N}`
 
 ## Listen
 
@@ -26,7 +25,7 @@ Training of AI models on this content (text or audio) is not permitted without w
 
 ## Learn to read
 
-- [Qiraati reading lessons](https://quran.in.th/learn): learn to read the Quran's Arabic from the first letter, taught in Thai
+- [Qiraati reading lessons](https://quran.in.th/learn/qiraati): learn to read the Quran's Arabic from the first letter, taught in Thai
 
 ## Open data and contributing
 
@@ -35,5 +34,5 @@ Training of AI models on this content (text or audio) is not permitted without w
 
 ## Optional
 
-- [Home page, English](https://quran.in.th/?lang=en)
-- [Home page, Thai](https://quran.in.th/?lang=th)
+- [Home page, Thai](https://quran.in.th/)
+- [Home page, English](https://quran.in.th/en/)

@@ -122,7 +122,7 @@ const navLink = 'flex h-11 items-center'
     <nav aria-label={t.nav.aria} class="ml-auto hidden items-center gap-8 text-[15px] md:flex">
       <a href="#learn" class={navLink}>{t.nav.learn}</a>
       <a href="#contribute" class={navLink}>{t.nav.contribute}</a>
-      <a href={langUrl(other)} hreflang={other} lang={other} aria-label={t.switchLang.aria} class={navLink}>{t.switchLang.label}</a>
+      <a href={langUrl(other)} hreflang={other} lang={other} data-lang-switch={other} aria-label={t.switchLang.aria} class={navLink}>{t.switchLang.label}</a>
       <a href={startUrl} class="flex h-11 items-center rounded-lg border border-current px-5 text-sm">{t.nav.start}</a>
     </nav>
     <button
@@ -143,7 +143,7 @@ const navLink = 'flex h-11 items-center'
     >
       <a href="#learn" class="flex h-12 items-center rounded-lg px-3">{t.nav.learn}</a>
       <a href="#contribute" class="flex h-12 items-center rounded-lg px-3">{t.nav.contribute}</a>
-      <a href={langUrl(other)} hreflang={other} lang={other} aria-label={t.switchLang.aria} class="flex h-12 items-center rounded-lg px-3">{t.switchLang.label}</a>
+      <a href={langUrl(other)} hreflang={other} lang={other} data-lang-switch={other} aria-label={t.switchLang.aria} class="flex h-12 items-center rounded-lg px-3">{t.switchLang.label}</a>
       <a href={startUrl} class="mt-1 flex h-12 items-center justify-center rounded-lg bg-ink text-sm text-white hover:text-white">{t.nav.start}</a>
     </nav>
   </header>
@@ -215,6 +215,16 @@ const navLink = 'flex h-11 items-center'
       }
     }
   }
+</script>
+
+<script is:inline>
+  // The choice is remembered client-side: / answers a lang=en cookie with a redirect to /en/, and a
+  // cookie set on a redirect response would be lost once the browser caches that redirect.
+  document.querySelectorAll('[data-lang-switch]').forEach((link) =>
+    link.addEventListener('click', () => {
+      document.cookie = `lang=${link.dataset.langSwitch}; Path=/; Max-Age=31536000; SameSite=Lax; Secure`
+    }),
+  )
 </script>
 
 <script is:inline>
